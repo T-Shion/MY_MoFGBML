@@ -37,18 +37,18 @@ def detection_async_parallel(_requests):
 
 
 if __name__ == "__main__":
+    Dataset = "Nomalization_aburahaya"
     
-    Dataset = "appendicitis"
 
-    requests = [{"trial" : f"{i}_{j}",
+    requests = [{"trial" : f"{1}_{i}",
                 "dataset" : Dataset, 
-                "jarFile" : "target\MoFGBML-23.0.0-SNAPSHOT-Basic.jar", 
-                "algroithmID" : f"Basic\{Dataset}Basic",
+                "jarFile" : "target\MoFGBML-23.0.0-SNAPSHOT-Basic2.jar", 
+                "algroithmID" : f"Basic\{Dataset}",
                 "parallelCores" : "6",
-                "experimentID" : f"trial{i}{j}",
-                "trainFile" : f"dataset\\{Dataset}\\a{i}_{j}_{Dataset}-10tra.dat",
-                "testFile" : f"dataset\\{Dataset}\\a{i}_{j}_{Dataset}-10tst.dat"} \
-                for i in range(3) for j in range(10)]
+                "experimentID" : f"trial{1}{i}",
+                "trainFile" : f"dataset\\{Dataset}_cal_{1}_{i}.dat",
+                "testFile" : f"dataset\\{Dataset}_val_{1}_{i}.dat"} \
+                for i in range(1,6,1) ]
     
     for result in detection_async_parallel(requests):
         

@@ -65,15 +65,63 @@ public class HomoTriangleKnowledgeFactory{
 
 		return;
 	}
+	
+	/**
+	 * 指定された属性を台形状、他を三角形型のファジィ集合から構成されるKnowledgeBaseを生成
+	 * @param trapezoidDimension 台形状にする属性のインデックス
+	 * @param trapezoidParams 台形状の個別パラメータ [K][4]配列
+	 * @param trapezoidK 台形状の分割数
+	 * @param triangleK 三角形状の分割数
+	 */
+	public void createCustomTrapezoidTriangle(int trapezoidDimension, float[][] trapezoidParams, 
+	                                        int trapezoidK, int triangleK) {
+	    // make fuzzy sets
+	    FuzzyTermTypeForMixed[][] fuzzySets = new FuzzyTermTypeForMixed[dimension][];
+	    
+	    for(int dim_i = 0; dim_i < dimension; dim_i++) {
+	        // 指定された属性は台形状、他は三角形型
+	        int shapeType = (dim_i == trapezoidDimension) ? 
+	            FuzzyTermType.TYPE_trapezoidShape : FuzzyTermType.TYPE_triangularShape;
+	        
+	        // 分割数の設定
+	        int K = (dim_i == trapezoidDimension) ? trapezoidK : triangleK;
+	        
+	        fuzzySets[dim_i] = new FuzzyTermTypeForMixed[K + 1];
+
+	        //Don't care を追加
+	        fuzzySets[dim_i][0] = Knowledge.getInstance().makeDontCare();
+
+	        // パラメータ生成
+	        float[][] param;
+	        if(dim_i == trapezoidDimension) {
+	            param = parameters.individualTrapezoid(DIVISION_TYPE.equalDivision, dim_i, K, trapezoidParams);
+	        } else {
+	            param = parameters.triangle(DIVISION_TYPE.equalDivision, dim_i, K);
+	        }
+	        
+	        for(int k_i = 0; k_i < K; k_i++) {
+	            String name = Knowledge.makeFuzzyTermName(DIVISION_TYPE.equalDivision, shapeType, k_i + 1);
+	            fuzzySets[dim_i][k_i + 1] = new FuzzyTermTypeForMixed(name, shapeType, param[k_i], DIVISION_TYPE.equalDivision, K, k_i);
+	        }
+	    }
+
+	    // Create
+	    Knowledge knowledge = Knowledge.getInstance();
+	    knowledge.setFuzzySets(fuzzySets);
+
+	    return;
+	}
 
 
 	/** 2-5分割分割三角形型ファジィのKBを生成 */
 	public void create2_3_4_5() {
 		int[][] tmp = new int[this.dimension][];
 		for(int i=0; i<this.dimension; i++) {
-			tmp[i] = new int[]{2, 3, 4, 5};
+			//tmp[i] = new int[]{2,3,4,5};
+			tmp[i] = new int[] {5};
 		}
 		this.create(tmp);
 		return;
 	}
+	
 }

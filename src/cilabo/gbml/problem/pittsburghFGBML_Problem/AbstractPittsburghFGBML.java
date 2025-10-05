@@ -5,18 +5,17 @@ import org.uma.jmetal.problem.Problem;
 
 import cilabo.data.DataSet;
 import cilabo.fuzzy.classifier.Classifier;
-import cilabo.gbml.objectivefunction.pittsburgh.NumberOfRules;
 import cilabo.gbml.solution.michiganSolution.MichiganSolution;
 import cilabo.gbml.solution.michiganSolution.MichiganSolution.MichiganSolutionBuilder;
 import cilabo.gbml.solution.pittsburghSolution.PittsburghSolution;
 import cilabo.gbml.solution.util.attribute.NumberOfWinner;
-import cilabo.main.ExperienceParameter.OBJECTIVES_FOR_PITTSBURGH;
 
 public abstract class AbstractPittsburghFGBML <pittsburghSolutionObject extends PittsburghSolution<michiganSolution>,
 		michiganSolution extends MichiganSolution<?>>
 		extends AbstractGenericProblem <pittsburghSolutionObject> implements Problem<pittsburghSolutionObject>{
 
 	protected DataSet<?> train;
+	protected DataSet<?> train_month;//-----------------------------------------------------------------------------------------------------------------------------------------
 	protected MichiganSolutionBuilder<michiganSolution> michiganSolutionBuilder;
 
 	/** 識別方式
@@ -29,12 +28,14 @@ public abstract class AbstractPittsburghFGBML <pittsburghSolutionObject extends 
 			int numberOfObjectives,
 			int numberOfConstraints,
 			DataSet<?> train,
+			DataSet<?> train_month,//-----------------------------------------------------------------------------------------------------------------------------------------
 			MichiganSolutionBuilder<michiganSolution> michiganSolutionBuilder,
 			Classifier<michiganSolution> classifier) {
 		setNumberOfVariables(numberOfVariables);
 		setNumberOfObjectives(numberOfObjectives);
 		setNumberOfConstraints(numberOfConstraints);
 		this.train = train;
+		this.train_month = train_month;
 		this.michiganSolutionBuilder = michiganSolutionBuilder;
 		this.classifier = classifier;
 	}
@@ -43,13 +44,15 @@ public abstract class AbstractPittsburghFGBML <pittsburghSolutionObject extends 
 	public void removeNoWinnerMichiganSolution(PittsburghSolution<michiganSolution> solution) {
 		if(solution.getNumberOfVariables() == 0) {throw new ArithmeticException("This PittsburghSolution has no michiganSolution");}
 		for(int i=0; i<solution.getNumberOfVariables(); i++) {
+			//勝利ルールがない場合，そのルールを削除する
 			if((int)solution.getVariable(i).getAttribute((new NumberOfWinner<PittsburghSolution<michiganSolution>>()).getAttributeId()) < 1) {
 				solution.removeVariable(i); i--;
 			}
 		}
-		NumberOfRules<PittsburghSolution<michiganSolution>> function2 = new NumberOfRules<PittsburghSolution<michiganSolution>>();
+		/*NumberOfRules<PittsburghSolution<michiganSolution>> function2 = new NumberOfRules<PittsburghSolution<michiganSolution>>();
 		double f2 = function2.function(solution);
 		solution.setObjective(OBJECTIVES_FOR_PITTSBURGH.NumberOfRule.toInt(), f2);
+		*/
 
 		if(solution.getNumberOfVariables() == 0) {
 			throw new ArithmeticException("PittsburghSolution has no winner michiganSolution");

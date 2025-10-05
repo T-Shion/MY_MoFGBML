@@ -47,6 +47,7 @@ import cilabo.gbml.solution.michiganSolution.MichiganSolution.MichiganSolutionBu
 import cilabo.gbml.solution.michiganSolution.impl.MichiganSolution_Basic;
 import cilabo.gbml.solution.pittsburghSolution.impl.PittsburghSolution_Basic;
 import cilabo.main.Consts;
+import cilabo.main.impl.basic.MoFGBML_Basic_CommandLineArgs;
 import cilabo.utility.Output;
 import cilabo.utility.Parallel;
 import cilabo.utility.Random;
@@ -111,13 +112,17 @@ public class ObjectiveFunction2_Main {
 		Input.loadTrainTestFiles_Basic(ObjectiveFuntion2_CommandLineArgs.trainFile, ObjectiveFuntion2_CommandLineArgs.testFile);
 		DataSet<Pattern_Basic> test = (DataSet<Pattern_Basic>) DataSetManager.getInstance().getTests().get(0);
 		DataSet<Pattern_Basic> train = (DataSet<Pattern_Basic>) DataSetManager.getInstance().getTrains().get(0);
+		
+		Input.loadTrainTestFiles_Basic_MONTH(MoFGBML_Basic_CommandLineArgs.trainFile, MoFGBML_Basic_CommandLineArgs.testFile);//--------------------------------------------------------
+		DataSet<Pattern_Basic> train_month = (DataSet<Pattern_Basic>) DataSetManager.getInstance().getTrains().get(1);//------------------------------------------------------------------------------------------------------------------------
+
 
 
 		/** XML ファイル出力ようインスタンスの生成*/
 		XML_manager.getInstance();
 
 		/* Run MoFGBML algorithm =============== */
-		HybridStyleMoFGBML(train, test);
+		HybridStyleMoFGBML(train, test, train_month);//------------------------------------------------------------------------------------------------------------------------
 		/* ===================================== */
 
 		try {
@@ -137,7 +142,7 @@ public class ObjectiveFunction2_Main {
 	/**
 	 *
 	 */
-	public static void HybridStyleMoFGBML(DataSet<Pattern_Basic> train, DataSet<Pattern_Basic> test) {
+	public static void HybridStyleMoFGBML(DataSet<Pattern_Basic> train, DataSet<Pattern_Basic> test, DataSet<Pattern_Basic> train_month) {//------------------------------------------------------------------------------------------------------------------------
 		Random.getInstance().initRandom(2022);
 		String sep = File.separator;
 
@@ -179,6 +184,7 @@ public class ObjectiveFunction2_Main {
 						numberOfObjectives_Pittsburgh,
 						numberOfConstraints_Pittsburgh,
 						train,
+						train_month,//------------------------------------------------------------------------------------------------------------------------------------
 						michiganSolutionBuilder,
 						classifier);
 

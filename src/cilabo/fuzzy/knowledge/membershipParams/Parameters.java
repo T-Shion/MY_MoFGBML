@@ -365,6 +365,88 @@ public class Parameters{
 		return params;
 	}
 	/**
+	 * 個別に指定された台形状ファジィ集合のパラメータを生成します(2025/10/05)
+	 * @param divisionType 分割方式
+	 * @param dimension 次元
+	 * @param K 分割数
+	 * @param individualParams 各台形状の個別パラメータ [K][4]配列
+	 * @return 生成された個別台形状ファジィ集合のパラメータ
+	 */
+	public float[][] individualTrapezoid(DIVISION_TYPE divisionType, int dimension, int K, float[][] individualParams) {
+	    if(individualParams.length != K) {
+	        throw new IllegalArgumentException("individualParams length must match K");
+	    }
+	    
+	    float[][] params = new float[K][4];
+	    
+	    for(int i = 0; i < K; i++) {
+	        if(individualParams[i].length != 4) {
+	            throw new IllegalArgumentException("Each trapezoid must have 4 parameters [a, b, c, d]");
+	        }
+	        
+	        // パラメータの妥当性チェック
+	        float a = individualParams[i][0];
+	        float b = individualParams[i][1];
+	        float c = individualParams[i][2];
+	        float d = individualParams[i][3];
+	        
+	        if(a > b || b > c || c > d) {
+	            throw new IllegalArgumentException("Trapezoid parameters must satisfy a <= b <= c <= d");
+	        }
+	        
+	        params[i] = individualParams[i].clone();
+	    }
+	    
+	    return params;
+	}
+
+	/**
+	 * 境界点を基に個別台形状パラメータを自動生成
+	 * @param divisionType 分割方式
+	 * @param dimension 次元
+	 * @param K 分割数
+	 * @param customOverlaps 各台形状の重複率配列 [K]
+	 * @param customSlopes 各台形状の傾斜率配列 [K]
+	 * @return 生成された個別台形状ファジィ集合のパラメータ
+	 */
+	public float[][] individualTrapezoidFromBounds(DIVISION_TYPE divisionType, int dimension, int K, 
+	                                             double[] customOverlaps, double[] customSlopes) {
+	    Double[] buf = this.getPartition(divisionType, dimension, K);
+	    float[][] params = new float[K][4];
+	    
+	    for(int i = 0; i < K; i++) {
+	        double overlap = (i < customOverlaps.length) ? customOverlaps[i] : 0.25;
+	        double slope = (i < customSlopes.length) ? customSlopes[i] : 0.5;
+	        
+	        if(i == 0) {
+	            // 最初の台形状: [0, 0, a, b]
+	            float a = (float)(buf[i+1] * (1.0 - overlap));
+	            float b = (float)(buf[i+1] * (1.0 + overlap * slope));
+	            params[i] = new float[] {0f, 0f, a, b};
+	        } else if(i == buf.length - 2) {
+	            // 最後の台形状: [c, d, 1, 1]
+	            float c = (float)(buf[i] * (1.0 - overlap * slope));
+	            float d = (float)(buf[i+1] * (1.0 - overlap));
+	            params[i] = new float[] {c, d, 1f, 1f};
+	        } else {
+	            // 中間の台形状: [a, b, c, d]
+	            float left = (float)(double)buf[i];
+	            float right = (float)(double)buf[i+1];
+	            float center = (left + right) / 2.0f;
+	            float overlapWidth = (float)(overlap * (right - left));
+	            
+	            float a = center - (float)(slope * overlapWidth);
+	            float b = center - (float)((1.0 - slope) * overlapWidth);
+	            float c = center + (float)((1.0 - slope) * overlapWidth);
+	            float d = center + (float)(slope * overlapWidth);
+	            
+	            params[i] = new float[] {a, b, c, d};
+	        }
+	    }
+	    
+	    return params;
+	}
+	/**
 	 * <h1>Class-entropy based searching optimal-partitionings</h1>
 	 * @param patterns : {@literal ArrayList<ForSortPattern>} :
 	 * @param K : int : Given number of partitions

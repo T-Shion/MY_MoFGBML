@@ -23,10 +23,11 @@ public class PittsburghFGBML_ObjectiveFunction2 <michiganSolution extends Michig
 			int numberOfObjectives,
 			int numberOfConstraints,
 			DataSet<?> train,
+			DataSet<?> train_month,//------------------------------------------------------------------------------------------------------------------------------------
 			MichiganSolutionBuilder<michiganSolution> michiganSolutionBuilder,
 			Classifier<michiganSolution> classifier) {
 		super(numberOfVariables, numberOfObjectives, numberOfConstraints,
-					train, michiganSolutionBuilder, classifier);
+					train,train_month,  michiganSolutionBuilder, classifier);//------------------------------------------------------------------------------------------------------------------------------------
 		this.setName("PittsburghFGBML_Basic");
 	}
 

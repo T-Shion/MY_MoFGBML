@@ -126,7 +126,7 @@ public class DataSet<pattern extends Pattern<?>> {
 	public int getDataSize() {
 		return this.DataSize;
 	}
-
+	
 
 
 	//並列分散実装用 (ver. 21以下)

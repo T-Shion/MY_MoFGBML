@@ -21,7 +21,8 @@ import cilabo.main.ExperienceParameter;
  * @author Takigawa Hiroki
  */
 public class Input {
-
+	
+	
 	/**
 	 * <h1>Input File for Classification Dataset</h1>
 	 * @param fileName : String
@@ -31,7 +32,7 @@ public class Input {
 		switch(ExperienceParameter.classlabel) {
 			case Multi:
 				return inputDataSet_MultiLabel(fileName);
-			case Single:
+			case Single://現在の実装はシングルラベル
 			default:
 				return inputDataSet_Basic(fileName);
 		}
@@ -48,7 +49,7 @@ public class Input {
 		// The first row is parameters of dataset
 		DataSet<Pattern_Basic> data = new DataSet<Pattern_Basic>(
 				(int)lines.get(0)[0],
-				(int)lines.get(0)[1],
+				(int)lines.get(0)[1]-1  ,//(int)lines.get(0)[1]
 				(int)lines.get(0)[2]);
 		lines.remove(0);
 
@@ -59,8 +60,42 @@ public class Input {
 			int id = n;
 			double[] vector = new double[data.getNdim()];
 			Integer C;
-			for(int i = 0; i < vector.length; i++) {
-				vector[i] = line[i];
+			for(int i = 0;  i < vector.length; i++) {
+				vector[i] = line[i + 1];//vector[i] = line[i];
+			}
+			C = (int)line[data.getNdim() + 1];//C = (int)line[data.getNdim()]
+
+			AttributeVector inputVector = new AttributeVector(vector);
+			ClassLabel_Basic classLabel = new ClassLabel_Basic(C);
+
+			Pattern_Basic pattern = new Pattern_Basic(
+					id,
+					inputVector,
+					classLabel);
+			data.addPattern(pattern);
+		}
+		return data;
+	}
+	
+	public static DataSet<Pattern_Basic> inputDataSet_Basic_for_MONTH(String fileName) {
+		List<double[]> lines = inputDataAsList(fileName);
+
+		// The first row is parameters of dataset
+		DataSet<Pattern_Basic> data = new DataSet<Pattern_Basic>(
+				(int)lines.get(0)[0],
+				(int)lines.get(0)[1] ,//(int)lines.get(0)[1]
+				(int)lines.get(0)[2]);
+		lines.remove(0);
+
+		// Later second row are patterns
+		for(int n = 0; n < data.getDataSize(); n++) {
+			double[] line = lines.get(n);
+
+			int id = n;
+			double[] vector = new double[data.getNdim()];
+			Integer C;
+			for(int i = 0;  i < vector.length; i++) {
+				vector[i] = line[i];//vector[i] = line[i];
 			}
 			C = (int)line[data.getNdim()];
 
@@ -118,10 +153,11 @@ public class Input {
 	}
 
 	/**
-	 * ファイル名を指定して複数クラスラベルのデータセットをロード
+	 * ファイル名を指定して単一クラスラベルのデータセットをロード
 	 * @param trainFile 学習用データセットのパス
 	 * @param testFile 評価用データセットのパス
 	 */
+	
 	public static void loadTrainTestFiles_Basic(String trainFile, String testFile) {
 
 		/* Load Dataset ======================== */
@@ -145,9 +181,33 @@ public class Input {
 			throw new IllegalArgumentException("failed to initialise tests@TrainTestDatasetManager.loadTrainTestFiles()");}
 		return;
 	}
+	
+	public static void  loadTrainTestFiles_Basic_MONTH(String trainFile, String testFile) {//月情報を含むデータセットーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーー
+
+		/* Load Dataset ======================== */
+		if(Objects.isNull(DataSetManager.getInstance().getTrains())) {
+			throw new IllegalArgumentException("argument [trainFile] is null @" + "TrainTestDatasetManager.loadTrainTestFiles()");}
+		if(Objects.isNull(DataSetManager.getInstance().getTrains())) {
+			throw new IllegalArgumentException("argument [testFile] is null @" + "TrainTestDatasetManager.loadTrainTestFiles()");}
+
+		DataSet<Pattern_Basic> train_month = Input.inputDataSet_Basic_for_MONTH(trainFile);
+		DataSetManager.getInstance().addTrains(train_month);
+		Consts.DATA_SIZE = train_month.getDataSize();
+		Consts.ATTRIBUTE_NUMBER = train_month.getNdim();
+		Consts.CLASS_LABEL_NUMBER = train_month.getCnum();
+		DataSet<Pattern_Basic> test = Input.inputDataSet_Basic_for_MONTH(testFile);
+		DataSetManager.getInstance().addTests(test);
+
+		if(Objects.isNull(DataSetManager.getInstance().getTrains())) {
+			throw new IllegalArgumentException("failed to initialise trains@TrainTestDatasetManager.loadTrainTestFiles()");}
+		else if(Objects.isNull(DataSetManager.getInstance().getTests())) {
+			throw new IllegalArgumentException("failed to initialise tests@TrainTestDatasetManager.loadTrainTestFiles()");}
+	return ;
+	}
+	
 
 	/**
-	 * ファイル名を指定して単一クラスラベルのデータセットをロード
+	 * ファイル名を指定して複数クラスラベルのデータセットをロード
 	 * @param trainFile 学習用データセットのパス
 	 * @param testFile 評価用データセットのパス
 	 */
@@ -223,7 +283,7 @@ public class Input {
 //	}
 
 	/**
-	 *
+	 *データをリストに変換
 	 * @param fileName
 	 * @return : List{@literal <double[]>}
 	 */

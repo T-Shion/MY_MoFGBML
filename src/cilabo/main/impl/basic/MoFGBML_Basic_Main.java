@@ -115,13 +115,16 @@ public class MoFGBML_Basic_Main {
 		Input.loadTrainTestFiles_Basic(MoFGBML_Basic_CommandLineArgs.trainFile, MoFGBML_Basic_CommandLineArgs.testFile);
 		DataSet<Pattern_Basic> test = (DataSet<Pattern_Basic>) DataSetManager.getInstance().getTests().get(0);
 		DataSet<Pattern_Basic> train = (DataSet<Pattern_Basic>) DataSetManager.getInstance().getTrains().get(0);
+		
+		Input.loadTrainTestFiles_Basic_MONTH(MoFGBML_Basic_CommandLineArgs.trainFile, MoFGBML_Basic_CommandLineArgs.testFile);//--------------------------------------------------------
+		DataSet<Pattern_Basic> train_month = (DataSet<Pattern_Basic>) DataSetManager.getInstance().getTrains().get(1);
 
 
 		/** XML ファイル出力用インスタンスの生成*/
 		XML_manager.getInstance();
 
 		/* Run MoFGBML algorithm =============== */
-		HybridStyleMoFGBML(train, test);
+		HybridStyleMoFGBML(train, test, train_month);//-----------------------------------------------------------------------------------------------------------------------------
 		/* ===================================== */
 
 		try {
@@ -140,13 +143,22 @@ public class MoFGBML_Basic_Main {
 	/**
 	 *
 	 */
-	public static void HybridStyleMoFGBML (DataSet<Pattern_Basic> train, DataSet<Pattern_Basic> test) {
+	public static void HybridStyleMoFGBML (DataSet<Pattern_Basic> train, DataSet<Pattern_Basic> test, DataSet<Pattern_Basic> train_month) {//-----------------------------------------------------------------------------------------------------------------------------
 		Random.getInstance().initRandom(2022);
 		String sep = File.separator;
-
+		
+		//membershipFunctionの形状を決定
 		Parameters parameters = new Parameters(train);
 		HomoTriangleKnowledgeFactory KnowledgeFactory = new HomoTriangleKnowledgeFactory(parameters);
-		KnowledgeFactory.create2_3_4_5();
+		//KnowledgeFactory.create2_3_4_5();//ファジィメンバーシップ関数の分割数を決定&デフォルトの
+		
+		// 台形型メンバーシップ関数の各台形状を完全に個別指定する
+		float[][] trapezoidParams = new float[2][4];
+		// 1番目の台形状: [0, 0, 0.3, 0.7]
+		trapezoidParams[0] = new float[] {0f, 0f, 0.3f, 0.7f};
+		// 2番目の台形状: [0.3, 0.7, 1, 1]
+		trapezoidParams[1] = new float[] {0.3f, 0.7f, 1f, 1f};
+		KnowledgeFactory.createCustomTrapezoidTriangle(12, trapezoidParams, 2,5);// 台形にする属性のインデックス，形状，台形の分割数，三角型の分割数
 
 		List<Pair<Integer, Integer>> bounds_Michigan = AbstractMichiganSolution.makeBounds();
 		int numberOfObjectives_Michigan = 1;
@@ -178,6 +190,7 @@ public class MoFGBML_Basic_Main {
 						numberOfObjectives_Pittsburgh,
 						numberOfConstraints_Pittsburgh,
 						train,
+						train_month,//----------------------------------------------------------------------------------------------------------------------------------------------
 						michiganSolutionBuilder,
 						classifier);
 

@@ -28,21 +28,22 @@ public final class ErrorRate <S extends PittsburghSolution<?>>{
 	 */
 	public double function(S solution, DataSet<?> train) {
 		// Classification
+		//エラーパターン数
 		int numberOfErrorPatterns = 0;
 
-		String attributeId = new NumberOfWinner<S>().getAttributeId();
-		String attributeIdFitness = new NumberOfClassifierPatterns<S>().getAttributeId();
+		String attributeId = new NumberOfWinner<S>().getAttributeId();//ミシガンルールの勝利数
+		String attributeIdFitness = new NumberOfClassifierPatterns<S>().getAttributeId();//正しく識別されたパターン数
 		for(MichiganSolution<?> michiganSolution: solution.getVariables()) {
-			michiganSolution.setAttribute(attributeId, 0);
-			michiganSolution.setAttribute(attributeIdFitness, 0);
+			michiganSolution.setAttribute(attributeId, 0);//全てのミシガンルールの勝利数を0にセットする
+			michiganSolution.setAttribute(attributeIdFitness, 0);//全てのミシガンルールの正しく識別されたパターン数を0にセットする
 		}
 
 		ArrayList<Pattern<?>> erroredPatterns = new ArrayList<Pattern<?>>();
-		for(int i = 0; i < train.getDataSize(); i++) {
-			Pattern<?> pattern = train.getPattern(i);
-			MichiganSolution<?> winnerSolution = solution.classify(pattern);
+		for(int i = 0; i < train.getDataSize(); i++) {//データサイズ分
+			Pattern<?> pattern = train.getPattern(i);//i番目のパターンを得る
+			MichiganSolution<?> winnerSolution = solution.classify(pattern);//勝者となったミシガンルール
 
-			// If output is rejected then continue next pattern.
+			// If output is rejected then continue next pattern.出力がNULLなら終了して次のループへ
 			if(winnerSolution == null) {
 				/* Add errored pattern Attribute */
 				numberOfErrorPatterns++;
@@ -50,18 +51,17 @@ public final class ErrorRate <S extends PittsburghSolution<?>>{
 				continue;
 			}
 
-			int buf = (int) winnerSolution.getAttribute(attributeId);
-			winnerSolution.setAttribute(attributeId, buf+1);
+			int buf = (int) winnerSolution.getAttribute(attributeId);//勝利ミシガンルールの勝利数を取得
+			winnerSolution.setAttribute(attributeId, buf+1);//勝利数を１増やす
 
 			/* If a winner rule correctly classify a pattern,
 			 * then the winner rule's fitness will be incremented. */
-			if(!pattern.getTargetClass().equalsClassLabel(
-					winnerSolution.getClassLabel()) ){
+			if(!pattern.getTargetClass().equalsClassLabel(winnerSolution.getClassLabel()) ){
 				numberOfErrorPatterns++;
 				erroredPatterns.add(pattern);
 			}else {
-				int buf2 = (int) winnerSolution.getAttribute(attributeIdFitness);
-				winnerSolution.setAttribute(attributeIdFitness, buf2+1);
+				int buf2 = (int) winnerSolution.getAttribute(attributeIdFitness);//正しく識別されたパターン数を取得
+				winnerSolution.setAttribute(attributeIdFitness, buf2+1);//正しく識別されたパターン数を１増やす
 			}
 		}
 

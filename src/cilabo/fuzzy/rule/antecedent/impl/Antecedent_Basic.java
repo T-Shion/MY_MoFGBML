@@ -33,7 +33,7 @@ public final class Antecedent_Basic extends AbstractAntecedent{
 					//don't care
 					grade[i] = 1.0;
 				}else {
-					throw new IllegalArgumentException();
+					throw new IllegalArgumentException("aaaaaaaaaaaa");
 				}
 			}
 		}
