@@ -3,10 +3,21 @@
 Created on Fri Oct  7 01:04:14 2022
 
 @author: kawano
+
+使用方法:
+1. 使用したいプロパティファイルを指定する
+   - properties_file_to_use 変数にプロパティファイル名を設定
+   - 例: properties_file_to_use = 'consts2.properties'
+   
+2. スクリプトを実行すると、指定されたプロパティファイルがconsts.propertiesにコピーされる
+   
+3. その後、MoFGBML_Basicが実行される際に、コピーされたプロパティファイルが使用される
 """
 
 import subprocess
 import configparser
+import shutil
+import os
 from concurrent.futures import ThreadPoolExecutor
 
 
@@ -71,6 +82,21 @@ def modify_property(file_path, key, new_value):
         for key, value in properties.items():
             file.write(f'{key}={value}\n')
 
+def copy_properties_file(source_properties_file):
+    """
+    指定されたプロパティファイルをconsts.propertiesにコピーする
+    """
+    target_file = 'consts.properties'
+    
+    if os.path.exists(source_properties_file):
+        shutil.copy2(source_properties_file, target_file)
+        print(f"プロパティファイルをコピーしました: {source_properties_file} -> {target_file}")
+    else:
+        print(f"エラー: プロパティファイルが見つかりません: {source_properties_file}")
+        return False
+    
+    return True
+
 # 直接読み込んで編集する方法
 properties_file = 'C:/Users/TakasakiShion/Documents/MoFGBML/MoFGBML_Basic/consts.properties'
 
@@ -95,26 +121,36 @@ fish_name = ['dojo(2month-1)','kawamutsu(2month-1)','motsugo(2month-1)','oikawa(
              ]
 """
 
-fish_name = ['dojo(2015_2019)','kawamutsu(2015_2019)','motsugo(2015_2019)','oikawa(2015_2019)','tamoroko(2015_2019)']#
+fish_name = ['dojo(irri_fuzzy)','kawamutsu(irri_fuzzy)','motsugo(irri_fuzzy)','oikawa(irri_fuzzy)','tamoroko(irri_fuzzy)',]
 
-for j in range(len(fish_name)):
 
-    if __name__ == "__main__":
-        
-        Dataset = "Nomalization_" + fish_name[j]
+properties_file_to_use_index = ['consts1.properties','consts2.properties','consts3.properties', 'consts4.properties', 'consts5.properties']
+for i in range(5):
 
-        requests = [{"trial" : f"{1}_{i+1}",
-                    "dataset" : Dataset, 
-                    "jarFile" : "target\\MoFGBML-23.0.0-SNAPSHOT-Basic3.jar", 
-                    "algroithmID" : f"Basic\\{Dataset}",
-                    "parallelCores" : "3",
-                    "experimentID" : f"trial{1}{i+1}",
-                    "trainFile" : f"dataset\\{Dataset}_cal_{1}_{i+1}.dat",
-                    "testFile" : f"dataset\\{Dataset}_val_{1}_{i+1}.dat"} \
-                    #for i in range(1,1,1)]
-                    for i in range(1)]
-        
-        for result in detection_async_parallel(requests):
+    properties_file_to_use = properties_file_to_use_index[i]
+    # プロパティファイルをコピー
+    if not copy_properties_file(properties_file_to_use):
+        print("プロパティファイルのコピーに失敗しました。デフォルトのconsts.propertiesを使用します。")
+    
+    # 実行
+    for j in range(len(fish_name)):
+
+        if __name__ == "__main__":
             
-            print(result)
+            Dataset = "Nomalization_" + fish_name[j]
+
+            requests = [{"trial" : f"{1}_{i+1}",
+                        "dataset" : Dataset, 
+                        "jarFile" : "target\\MoFGBML-23.0.0-SNAPSHOT-Basic3.jar", 
+                        "algroithmID" : f"Basic\\{Dataset}",
+                        "parallelCores" : "3",
+                        "experimentID" : f"trial{1}{i+1}",
+                        "trainFile" : f"dataset\\{Dataset}_cal_{1}_{i+1}.dat",
+                        "testFile" : f"dataset\\{Dataset}_val_{1}_{i+1}.dat"} \
+                        #for i in range(1,1,1)]
+                        ]
+            
+            for result in detection_async_parallel(requests):
+                
+                print(result)
 

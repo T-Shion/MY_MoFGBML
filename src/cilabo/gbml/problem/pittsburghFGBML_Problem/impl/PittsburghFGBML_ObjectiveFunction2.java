@@ -8,7 +8,7 @@ import org.w3c.dom.Element;
 import cilabo.data.DataSet;
 import cilabo.fuzzy.classifier.Classifier;
 import cilabo.gbml.objectivefunction.pittsburgh.ErrorRate;
-import cilabo.gbml.objectivefunction.pittsburgh.RuleInterpretation;
+import cilabo.gbml.objectivefunction.pittsburgh.NumberOfRules;
 import cilabo.gbml.problem.pittsburghFGBML_Problem.AbstractPittsburghFGBML;
 import cilabo.gbml.solution.michiganSolution.MichiganSolution;
 import cilabo.gbml.solution.michiganSolution.MichiganSolution.MichiganSolutionBuilder;
@@ -23,11 +23,10 @@ public class PittsburghFGBML_ObjectiveFunction2 <michiganSolution extends Michig
 			int numberOfObjectives,
 			int numberOfConstraints,
 			DataSet<?> train,
-			DataSet<?> train_month,//------------------------------------------------------------------------------------------------------------------------------------
 			MichiganSolutionBuilder<michiganSolution> michiganSolutionBuilder,
 			Classifier<michiganSolution> classifier) {
 		super(numberOfVariables, numberOfObjectives, numberOfConstraints,
-					train,train_month,  michiganSolutionBuilder, classifier);//------------------------------------------------------------------------------------------------------------------------------------
+					train,  michiganSolutionBuilder, classifier);
 		this.setName("PittsburghFGBML_Basic");
 	}
 
@@ -37,7 +36,7 @@ public class PittsburghFGBML_ObjectiveFunction2 <michiganSolution extends Michig
 		ErrorRate<PittsburghSolution_Basic<michiganSolution>> function1 = new ErrorRate<PittsburghSolution_Basic<michiganSolution>>();
 		double f1 = function1.function(solution, train);
 		/* The second objective */
-		RuleInterpretation<PittsburghSolution_Basic<michiganSolution>> function2 = new RuleInterpretation<PittsburghSolution_Basic<michiganSolution>>();
+		NumberOfRules<PittsburghSolution_Basic<michiganSolution>> function2 = new NumberOfRules<PittsburghSolution_Basic<michiganSolution>>();
 		double f2 = function2.function(solution);
 
 		solution.setObjective(OBJECTIVES_FOR_PITTSBURGH.ErrorRateDtra.toInt(), f1);

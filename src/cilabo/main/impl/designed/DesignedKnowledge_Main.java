@@ -48,7 +48,6 @@ import cilabo.gbml.solution.michiganSolution.MichiganSolution.MichiganSolutionBu
 import cilabo.gbml.solution.michiganSolution.impl.MichiganSolution_Basic;
 import cilabo.gbml.solution.pittsburghSolution.impl.PittsburghSolution_Basic;
 import cilabo.main.Consts;
-import cilabo.main.impl.basic.MoFGBML_Basic_CommandLineArgs;
 import cilabo.utility.FuzzyTermUsedRanking;
 import cilabo.utility.Output;
 import cilabo.utility.Parallel;
@@ -115,14 +114,11 @@ public class DesignedKnowledge_Main {
 		Input.loadTrainTestFiles_Basic(DesignedKnowledge_CommandLineArgs.trainFile, DesignedKnowledge_CommandLineArgs.testFile);
 		DataSet<Pattern_Basic> test = (DataSet<Pattern_Basic>) DataSetManager.getInstance().getTests().get(0);
 		DataSet<Pattern_Basic> train = (DataSet<Pattern_Basic>) DataSetManager.getInstance().getTrains().get(0);
-		Input.loadTrainTestFiles_Basic_MONTH(MoFGBML_Basic_CommandLineArgs.trainFile, MoFGBML_Basic_CommandLineArgs.testFile);//--------------------------------------------------------
-		DataSet<Pattern_Basic> train_month = (DataSet<Pattern_Basic>) DataSetManager.getInstance().getTrains().get(1);
-
 		/** XML ファイル出力ようインスタンスの生成*/
 		XML_manager.getInstance();
 
 		/* Run MoFGBML algorithm =============== */
-		HybridStyleMoFGBML(train, test, train_month);//-------------------------------------------------------------------------------------------------------------------------------
+		HybridStyleMoFGBML(train, test);
 		/* ===================================== */
 
 		try {
@@ -142,7 +138,7 @@ public class DesignedKnowledge_Main {
 	/**
 	 *
 	 */
-	public static void HybridStyleMoFGBML(DataSet<Pattern_Basic> train, DataSet<Pattern_Basic> test, DataSet<Pattern_Basic> train_month) {//---------------------------------------------------------------------------
+	public static void HybridStyleMoFGBML(DataSet<Pattern_Basic> train, DataSet<Pattern_Basic> test) {
 		Random.getInstance().initRandom(2022);
 		String sep = File.separator;
 
@@ -190,7 +186,6 @@ public class DesignedKnowledge_Main {
 						numberOfObjectives_Pittsburgh,
 						numberOfConstraints_Pittsburgh,
 						train,
-						train_month,//--------------------------------------------------------------------------------------------------------------------------
 						michiganSolutionBuilder,
 						classifier);
 

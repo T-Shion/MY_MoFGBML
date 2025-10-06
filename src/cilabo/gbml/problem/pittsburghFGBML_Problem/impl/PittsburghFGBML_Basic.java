@@ -7,8 +7,8 @@ import org.w3c.dom.Element;
 
 import cilabo.data.DataSet;
 import cilabo.fuzzy.classifier.Classifier;
-import cilabo.gbml.objectivefunction.pittsburgh.ErrorRate_irri;
-import cilabo.gbml.objectivefunction.pittsburgh.ErrorRate_nonirri;
+import cilabo.gbml.objectivefunction.pittsburgh.ErrorRate;
+import cilabo.gbml.objectivefunction.pittsburgh.NumberOfRules;
 import cilabo.gbml.problem.pittsburghFGBML_Problem.AbstractPittsburghFGBML;
 import cilabo.gbml.solution.michiganSolution.MichiganSolution;
 import cilabo.gbml.solution.michiganSolution.MichiganSolution.MichiganSolutionBuilder;
@@ -23,27 +23,22 @@ public class PittsburghFGBML_Basic <michiganSolution extends MichiganSolution<?>
 			int numberOfObjectives,
 			int numberOfConstraints,
 			DataSet<?> train,
-			DataSet<?> train_month,//-----------------------------------------------------------------------------------------------------------------------------------------
 			MichiganSolutionBuilder<michiganSolution> michiganSolutionBuilder,
 			Classifier<michiganSolution> classifier) {
 		super(numberOfVariables, numberOfObjectives, numberOfConstraints, 
-				train,train_month,   michiganSolutionBuilder, classifier);//-----------------------------------------------------------------------------------------------------------------------------------------
+				train,  michiganSolutionBuilder, classifier);
 		this.setName("PittsburghFGBML_Basic");
 	}
 
 	@Override
 	public void evaluate(PittsburghSolution_Basic<michiganSolution> solution) {
 		/* The first objective */
-		ErrorRate_irri<PittsburghSolution_Basic<michiganSolution>> function1 = new ErrorRate_irri<PittsburghSolution_Basic<michiganSolution>>();
-		double f1 = function1.function(solution, train, train_month);//---------------------------------------------------------------------------------------------------//---------------------------------------------------------------------------------------------------
+		ErrorRate<PittsburghSolution_Basic<michiganSolution>> function1 = new ErrorRate<PittsburghSolution_Basic<michiganSolution>>();
+		double f1 = function1.function(solution, train);
 		/* The second objective */
-		ErrorRate_nonirri<PittsburghSolution_Basic<michiganSolution>> function2 = new ErrorRate_nonirri<PittsburghSolution_Basic<michiganSolution>>();
-		double f2 = function2.function(solution, train, train_month);//---------------------------------------------------------------------------------------------------//---------------------------------------------------------------------------------------------------
-		/*
-		 * 戻すときはAbstractPittuburghFGBMLのコメントアウトを修正
 		 NumberOfRules<PittsburghSolution_Basic<michiganSolution>> function2 = new NumberOfRules<PittsburghSolution_Basic<michiganSolution>>();
 		double f2 = function2.function(solution);
-		 */
+		 
 
 		solution.setObjective(OBJECTIVES_FOR_PITTSBURGH.ErrorRateDtra.toInt(), f1);
 		solution.setObjective(OBJECTIVES_FOR_PITTSBURGH.NumberOfRule.toInt(), f2);

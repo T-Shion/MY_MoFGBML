@@ -1,11 +1,15 @@
 package cilabo.fuzzy.knowledge.factory;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 import cilabo.fuzzy.knowledge.FuzzyTermTypeForMixed;
 import cilabo.fuzzy.knowledge.Knowledge;
 import cilabo.fuzzy.knowledge.membershipParams.Parameters;
 import cilabo.main.ExperienceParameter.DIVISION_TYPE;
+import jfml.membershipfunction.PointSetShapeType;
+import jfml.membershipfunction.PointType;
 import jfml.term.FuzzyTermType;
 
 /**
@@ -122,6 +126,67 @@ public class HomoTriangleKnowledgeFactory{
 		}
 		this.create(tmp);
 		return;
+	}
+
+	/**
+	 * 特定の属性に台形状とその補集合、他を三角形状から構成されるKnowledgeBaseを生成
+	 * @param mixedDimension 台形状とその補集合にする属性のインデックス
+	 * @param trapezoidParams 台形状のパラメータ [4]配列 [a, b, c, d]
+	 * @param triangleK 三角形状の分割数
+	 */
+	public void createTrapezoidComplementTriangle(int mixedDimension, float[] trapezoidParams, int triangleK) {
+	    // make fuzzy sets
+	    FuzzyTermTypeForMixed[][] fuzzySets = new FuzzyTermTypeForMixed[dimension][];
+	    
+	    for(int dim_i = 0; dim_i < dimension; dim_i++) {
+	        if(dim_i == mixedDimension) {
+	            // 2つの台形状（2分割）
+	            fuzzySets[dim_i] = new FuzzyTermTypeForMixed[3]; // Don't care + 2分割
+	            
+	            // Don't care を追加
+	            fuzzySets[dim_i][0] = Knowledge.getInstance().makeDontCare();
+	            
+            // 1番目のファジィ集合：台形状
+            String firstTrapezoidName = Knowledge.makeFuzzyTermName(DIVISION_TYPE.equalDivision, FuzzyTermType.TYPE_trapezoidShape, 1);
+            fuzzySets[dim_i][1] = new FuzzyTermTypeForMixed(
+                firstTrapezoidName, FuzzyTermType.TYPE_trapezoidShape, trapezoidParams, 
+                DIVISION_TYPE.equalDivision, 2, 0);
+	            
+            // 2番目のファジィ集合：1つ目の台形状の補集合
+            String complementName = Knowledge.makeFuzzyTermName(DIVISION_TYPE.equalDivision, FuzzyTermType.TYPE_trapezoidShape, 1);
+            FuzzyTermTypeForMixed complementFuzzyTerm = new FuzzyTermTypeForMixed(
+                complementName, FuzzyTermType.TYPE_trapezoidShape, trapezoidParams, 
+                DIVISION_TYPE.equalDivision, 2, 1);
+            
+            // 補集合に設定
+            complementFuzzyTerm.setComplement("true");
+            
+            fuzzySets[dim_i][2] = complementFuzzyTerm;
+	            
+	        } else {
+	            // 三角形状（5分割）
+	            int shapeType = FuzzyTermType.TYPE_triangularShape;
+	            fuzzySets[dim_i] = new FuzzyTermTypeForMixed[triangleK + 1];
+	            
+	            // Don't care を追加
+	            fuzzySets[dim_i][0] = Knowledge.getInstance().makeDontCare();
+	            
+	            // 三角形状パラメータ生成
+	            float[][] param = parameters.triangle(DIVISION_TYPE.equalDivision, dim_i, triangleK);
+	            
+	            for(int k_i = 0; k_i < triangleK; k_i++) {
+	                String name = Knowledge.makeFuzzyTermName(DIVISION_TYPE.equalDivision, shapeType, k_i + 1);
+	                fuzzySets[dim_i][k_i + 1] = new FuzzyTermTypeForMixed(
+	                    name, shapeType, param[k_i], DIVISION_TYPE.equalDivision, triangleK, k_i);
+	            }
+	        }
+	    }
+
+	    // Create
+	    Knowledge knowledge = Knowledge.getInstance();
+	    knowledge.setFuzzySets(fuzzySets);
+
+	    return;
 	}
 	
 }

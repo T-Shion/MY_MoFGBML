@@ -109,16 +109,13 @@ public class MultiTasking_Main {
 		Input.loadTrainTestFiles_Basic(MultiTasking_CommandLineArgs.trainFile, MultiTasking_CommandLineArgs.testFile);
 		DataSet<Pattern_MultiClass> test = (DataSet<Pattern_MultiClass>) DataSetManager.getInstance().getTests().get(0);
 		DataSet<Pattern_MultiClass> train = (DataSet<Pattern_MultiClass>) DataSetManager.getInstance().getTrains().get(0);
-		
-		Input.loadTrainTestFiles_Basic_MONTH(MultiTasking_CommandLineArgs.trainFile, MultiTasking_CommandLineArgs.testFile);//--------------------------------------------------------
-		DataSet<Pattern_MultiClass> train_month = (DataSet<Pattern_MultiClass>) DataSetManager.getInstance().getTrains().get(1);
 
 
 		/** XML ファイル出力ようインスタンスの生成*/
 		XML_manager.getInstance();
 
 		/* Run MoFGBML algorithm =============== */
-		MultiTaskingMoFGBML(train, test, train_month);
+		MultiTaskingMoFGBML(train, test);
 		/* ===================================== */
 
 		try {
@@ -140,7 +137,7 @@ public class MultiTasking_Main {
 	 * @param train
 	 * @param test
 	 */
-	public static void MultiTaskingMoFGBML(DataSet<Pattern_MultiClass> train, DataSet<Pattern_MultiClass> test, DataSet<Pattern_MultiClass> train_month) {//-----------------------------------------------------------------------
+	public static void MultiTaskingMoFGBML(DataSet<Pattern_MultiClass> train, DataSet<Pattern_MultiClass> test) {
 		Random.getInstance().initRandom(2022);
 		String sep = File.separator;
 
@@ -179,7 +176,6 @@ public class MultiTasking_Main {
 						numberOfObjectives_Pittsburgh,
 						numberOfConstraints_Pittsburgh,
 						train,
-						train_month,
 						michiganSolutionBuilder,
 						classifier);
 

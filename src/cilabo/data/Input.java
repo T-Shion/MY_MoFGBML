@@ -49,7 +49,7 @@ public class Input {
 		// The first row is parameters of dataset
 		DataSet<Pattern_Basic> data = new DataSet<Pattern_Basic>(
 				(int)lines.get(0)[0],
-				(int)lines.get(0)[1]-1  ,//(int)lines.get(0)[1]
+				(int)lines.get(0)[1],
 				(int)lines.get(0)[2]);
 		lines.remove(0);
 
@@ -61,9 +61,9 @@ public class Input {
 			double[] vector = new double[data.getNdim()];
 			Integer C;
 			for(int i = 0;  i < vector.length; i++) {
-				vector[i] = line[i + 1];//vector[i] = line[i];
+				vector[i] = line[i];
 			}
-			C = (int)line[data.getNdim() + 1];//C = (int)line[data.getNdim()]
+			C = (int)line[data.getNdim()];
 
 			AttributeVector inputVector = new AttributeVector(vector);
 			ClassLabel_Basic classLabel = new ClassLabel_Basic(C);
@@ -180,29 +180,6 @@ public class Input {
 		else if(Objects.isNull(DataSetManager.getInstance().getTests())) {
 			throw new IllegalArgumentException("failed to initialise tests@TrainTestDatasetManager.loadTrainTestFiles()");}
 		return;
-	}
-	
-	public static void  loadTrainTestFiles_Basic_MONTH(String trainFile, String testFile) {//月情報を含むデータセットーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーー
-
-		/* Load Dataset ======================== */
-		if(Objects.isNull(DataSetManager.getInstance().getTrains())) {
-			throw new IllegalArgumentException("argument [trainFile] is null @" + "TrainTestDatasetManager.loadTrainTestFiles()");}
-		if(Objects.isNull(DataSetManager.getInstance().getTrains())) {
-			throw new IllegalArgumentException("argument [testFile] is null @" + "TrainTestDatasetManager.loadTrainTestFiles()");}
-
-		DataSet<Pattern_Basic> train_month = Input.inputDataSet_Basic_for_MONTH(trainFile);
-		DataSetManager.getInstance().addTrains(train_month);
-		Consts.DATA_SIZE = train_month.getDataSize();
-		Consts.ATTRIBUTE_NUMBER = train_month.getNdim();
-		Consts.CLASS_LABEL_NUMBER = train_month.getCnum();
-		DataSet<Pattern_Basic> test = Input.inputDataSet_Basic_for_MONTH(testFile);
-		DataSetManager.getInstance().addTests(test);
-
-		if(Objects.isNull(DataSetManager.getInstance().getTrains())) {
-			throw new IllegalArgumentException("failed to initialise trains@TrainTestDatasetManager.loadTrainTestFiles()");}
-		else if(Objects.isNull(DataSetManager.getInstance().getTests())) {
-			throw new IllegalArgumentException("failed to initialise tests@TrainTestDatasetManager.loadTrainTestFiles()");}
-	return ;
 	}
 	
 

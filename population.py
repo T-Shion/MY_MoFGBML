@@ -298,8 +298,7 @@ for num in range(len(fish_name)):
     plt.show()
 """
 
-fish_name = ['dojo','kawamutsu','motsugo','oikawa','tamoroko']#,'motsugo','oikawa','tamoroko'
-fish_name = ['dojo']
+fish_name = ['dojo','kawamutsu','motsugo','oikawa','tamoroko']#,'motsugo','oikawa','tamoroko','oikawa','tamoroko'
 
 numberofclasses = 2
 
@@ -308,22 +307,20 @@ error_rate_min = [0.16,0.16,0.12,0.12,0.16]
 error_rate_max = [0.38,0.32,0.26,0.28,0.36]
 DecisionTree_accuracy = [0.765531914893617, 0.7876595744680851, 0.8272340425531916, 0.8148936170212766, 0.7748936170212766]
 
-rule_num = [45]
-error_rate_min = [0.14]
-error_rate_max = [0.30]
 
 for num in range(len(fish_name)):
     #適切な範囲に変更
     plt.xticks([numberofclasses,5,10,15,20,25,30,35,40,45,50,55,60],fontsize=16)
-    plt.xticks([0,0.05,0.12,0.14,0.16,0.18,0.2,0.22,0.24,0.26,0.28,0.3,0.32,0.34,0.36,0.38,0.40],fontsize=16)
+    # plt.xticks([0,0.05,0.12,0.14,0.16,0.18,0.2,0.22,0.24,0.26,0.28,0.3,0.32,0.34,0.36,0.38,0.40],fontsize=16)
     #適切な範囲に変更
     plt.yticks([0,0.05,0.12,0.14,0.16,0.18,0.2,0.22,0.24,0.26,0.28,0.3,0.32,0.34,0.36,0.38,0.40],fontsize=16)
     #plt.title('test data',fontsize=28,fontname="MS Gothic")
     #plt.legend(fontsize=16)
+    plt.grid(True)  # グリッド線を表示
 
     #適切な範囲に変更
     plt.xlim(0,rule_num[num])
-    plt.xlim(error_rate_min[num],error_rate_max[num])
+    # plt.xlim(error_rate_min[num],error_rate_max[num])
     plt.ylim(error_rate_min[num],error_rate_max[num])
 
     #適切なデータセット名に変更
@@ -342,6 +339,8 @@ for num in range(len(fish_name)):
     Dataset_kawamutsu_up = fish_name[num] + '(upper)'
     Dataset_kawamutsu_low = fish_name[num] + '(lower)'
 
+    Dataset_irri_fuzzy = fish_name[num] + '(irri_fuzzy)'
+
     print(fish_name[num])
     
     #適切なパスに変更
@@ -349,7 +348,6 @@ for num in range(len(fish_name)):
     
     #normal
     folder1 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_normal + sep + 'Nomalization_' + Dataset_normal +  sep 
-    folder1 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\準備期間\\目的関数変更\\results_No2\\Nomalization_' + Dataset_normal + sep + 'Nomalization_' + Dataset_normal +  sep 
     #irrigation
     folder2 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_irrigation + sep + 'Nomalization_' + Dataset_irrigation +  sep
     #Nomalization
@@ -374,6 +372,8 @@ for num in range(len(fish_name)):
     folder11 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_kawamutsu_up + sep + 'Nomalization_' + Dataset_kawamutsu_up +  sep
     folder12 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_kawamutsu_low + sep + 'Nomalization_' + Dataset_kawamutsu_low +  sep
     
+    #irrigation_fuzzy
+    folder13 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_irri_fuzzy + sep + 'Nomalization_' + Dataset_irri_fuzzy +  sep
 
     #normal
     rf = pd.read_csv('C:\\Users\\TakasakiShion\\Documents\\用水路\\FSS_2024\\results_optuna_RandomForest\\optuna_RF_{}.csv'.format(fish_name[num]))
@@ -382,8 +382,9 @@ for num in range(len(fish_name)):
 
     addFontSize = 20
     
-    a(folder1,"r",Dataset_kawamutsu_low)#Nomlizatio
-    #a(folder9,"g",Dataset_twomonth_2)#sin-cos
+    a(folder1,"r",Dataset_normal)#Normal
+    a(folder2,"b",Dataset_irrigation)#irrigation
+    a(folder13,"g",Dataset_irri_fuzzy)#irrigation_fuzzy
     #a(folder5,"y",Dataset_irrigation3)#irri3
 
 
@@ -392,9 +393,9 @@ for num in range(len(fish_name)):
     plt.tight_layout()
     #ランダムフォレストの誤識別率
     #normal
-    plt.axhline(rf.iloc[0,0],color = "b")
-    #normal
-    plt.axhline(0.191,color = "r")
+    plt.axhline(rf.iloc[0,0],color = "r")
+    # irrigation
+    plt.axhline(rf2.iloc[1,1],color = "b")
     #irrigation-1
     #plt.axhline(rf2.iloc[6,1],color = "b")
     #Nomalization
@@ -404,7 +405,7 @@ for num in range(len(fish_name)):
     #irrigation3
     #plt.axhline(rf2.iloc[3,1],color = "y")
 
-    
+    plt.savefig('C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\図表\\irri_fuzzy\\gragh_{}.png'.format(fish_name[num]))
     plt.show()
 
 """
