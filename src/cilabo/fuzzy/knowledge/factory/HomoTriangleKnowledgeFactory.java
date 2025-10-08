@@ -10,6 +10,7 @@ import cilabo.fuzzy.knowledge.membershipParams.Parameters;
 import cilabo.main.ExperienceParameter.DIVISION_TYPE;
 import jfml.membershipfunction.PointSetShapeType;
 import jfml.membershipfunction.PointType;
+import jfml.term.FuzzyTerm;
 import jfml.term.FuzzyTermType;
 
 /**
@@ -126,6 +127,164 @@ public class HomoTriangleKnowledgeFactory{
 		}
 		this.create(tmp);
 		return;
+	}
+	
+	/**
+	 * 点のリストからPointSetShapeTypeを生成
+	 * 注意：pointsListは必ずx座標の昇順でソート済みであること
+	 * 
+	 * @param pointsList 点のリスト（x座標、y座標のペアの配列）、x座標でソート済み
+	 * @return PointSetShapeType
+	 */
+	private PointSetShapeType createPointSetFromList(float[][] pointsList) {
+	    // Collections.synchronizedListを使用して、スレッドセーフなリストを作成
+	    List<PointType> points = java.util.Collections.synchronizedList(new ArrayList<>(pointsList.length));
+	    
+	    for(float[] point : pointsList) {
+	        PointType p = new PointType();
+	        p.setX(point[0]);
+	        p.setY(point[1]);
+	        points.add(p);
+	    }
+	    
+	    // domainLeftとdomainRightを明示的に設定（0と1）
+	    // synchronizedListを使用してConcurrentModificationExceptionを回避
+	    return new PointSetShapeType(0f, 1f, points);
+	}
+
+	/**
+	 * 特定の属性に月の循環性を考慮した12分割の三角型、他を三角形状から構成されるKnowledgeBaseを生成
+	 * 
+	 * 【循環性の実現】PointSetShapeTypeを使用
+	 * ファジィ集合の分割数は12分割（Don't care + 12ヶ月 = 13個）
+	 * - 1月: PointSetShapeTypeで2つの三角形を結合
+	 *   - tri1: [-2/11, 0, 2/11]
+	 *   - tri2: [10/11, 12/11, 14/11]
+	 *   - メンバーシップ度は自動的にmax(μ_tri1, μ_tri2)として計算される
+	 * - 2月〜11月: 各月1つの通常の三角形
+	 * - 12月: PointSetShapeTypeで2つの三角形を結合
+	 *   - tri1: [9/11, 11/11, 13/11]
+	 *   - tri2: [-3/11, -1/11, 1/11]
+	 *   - メンバーシップ度は自動的にmax(μ_tri1, μ_tri2)として計算される
+	 * 
+	 * 結果: Don't care + 12ヶ月 = 13個のファジィ集合
+	 * ファジィ分割数とメンバーシップ関数の数が完全に一致！
+	 * 
+	 * @param monthDimension 月情報の属性インデックス
+	 * @param triangleK 他の属性の三角形状の分割数
+	 */
+	public void createCyclicMonthTriangle(int monthDimension, int triangleK) {
+	    // make fuzzy sets
+	    FuzzyTermTypeForMixed[][] fuzzySets = new FuzzyTermTypeForMixed[dimension][];
+	    
+	    for(int dim_i = 0; dim_i < dimension; dim_i++) {
+	        if(dim_i == monthDimension) {
+	            int monthCount = 12;
+	            // Don't care + 12ヶ月 = 13個のファジィ集合
+	            fuzzySets[dim_i] = new FuzzyTermTypeForMixed[monthCount + 1];
+	            
+	            // Don't care を追加
+	            fuzzySets[dim_i][0] = Knowledge.getInstance().makeDontCare();
+	            
+	            // 1月: PointSetShapeTypeで2つの三角形を結合
+	            // tri1: [-2/11, 0, 2/11], tri2: [10/11, 12/11, 14/11]
+	            // [0,1]範囲内の有効な点を定義：
+	            // - (0, 1.0): tri1のピーク
+	            // - (2/11, 0.0): tri1の右端
+	            // - (10/11, 0.0): tri2の左端
+	            // - (1, 0.5): tri2のx=1での値（左側の傾斜）
+	            float[][] jan_points = {
+	                {0f, 1f},           // tri1のピーク
+	                {2f / 11f, 0f},     // tri1の右端
+	                {10f / 11f, 0f},    // tri2の左端
+	                {1f, 0.5f}          // tri2のx=1での値: (1-10/11)/(12/11-10/11) = 0.5
+	            };
+	            PointSetShapeType jan_pointSet = createPointSetFromList(jan_points);
+	            
+	            String jan_name = Knowledge.makeFuzzyTermName(
+	                DIVISION_TYPE.equalDivision, 
+	                FuzzyTerm.TYPE_pointSetShape, 
+	                1);
+	            
+	            fuzzySets[dim_i][1] = new FuzzyTermTypeForMixed(
+	                jan_name, 
+	                jan_pointSet, 
+	                DIVISION_TYPE.equalDivision, 
+	                monthCount, 
+	                0);  // partition_i = 0（1月）
+	            
+	            // 2月〜11月: 各月1つの通常の三角形
+	            for(int month_i = 1; month_i < monthCount - 1; month_i++) {
+	                float peak = (float)month_i / 11f;
+	                float left = peak - 2f / 11f;
+	                float right = peak + 2f / 11f;
+	                
+	                float[] tri = new float[] {left, peak, right};
+	                String name = Knowledge.makeFuzzyTermName(
+	                    DIVISION_TYPE.equalDivision, 
+	                    FuzzyTermType.TYPE_triangularShape, 
+	                    month_i + 1);
+	                
+	                fuzzySets[dim_i][month_i + 1] = new FuzzyTermTypeForMixed(
+	                    name, 
+	                    FuzzyTermType.TYPE_triangularShape, 
+	                    tri, 
+	                    DIVISION_TYPE.equalDivision, 
+	                    monthCount, 
+	                    month_i);  // partition_i = 1〜10（2月〜11月）
+	            }
+	            
+	            // 12月: PointSetShapeTypeで2つの三角形を結合
+	            // tri1: [9/11, 11/11, 13/11], tri2: [-3/11, -1/11, 1/11]
+	            // [0,1]範囲内の有効な点を定義：
+	            // - (0, 0.5): tri2のx=0での値（右側の傾斜）
+	            // - (1/11, 0.0): tri2の右端
+	            // - (9/11, 0.0): tri1の左端
+	            // - (1, 1.0): tri1のピーク
+	            float[][] dec_points = {
+	                {0f, 0.5f},         // tri2のx=0での値: (1/11-0)/(1/11-(-1/11)) = 0.5
+	                {1f / 11f, 0f},     // tri2の右端
+	                {9f / 11f, 0f},     // tri1の左端
+	                {1f, 1f}            // tri1のピーク
+	            };
+	            PointSetShapeType dec_pointSet = createPointSetFromList(dec_points);
+	            
+	            String dec_name = Knowledge.makeFuzzyTermName(
+	                DIVISION_TYPE.equalDivision, 
+	                FuzzyTerm.TYPE_pointSetShape, 
+	                12);
+	            
+	            fuzzySets[dim_i][12] = new FuzzyTermTypeForMixed(
+	                dec_name, 
+	                dec_pointSet, 
+	                DIVISION_TYPE.equalDivision, 
+	                monthCount, 
+	                11);  // partition_i = 11（12月）
+	            
+	        } else {
+	            // 三角形状（指定された分割数）
+	            int shapeType = FuzzyTermType.TYPE_triangularShape;
+	            fuzzySets[dim_i] = new FuzzyTermTypeForMixed[triangleK + 1];
+	            
+	            // Don't care を追加
+	            fuzzySets[dim_i][0] = Knowledge.getInstance().makeDontCare();
+	            
+	            // 三角形状パラメータ生成
+	            float[][] param = parameters.triangle(DIVISION_TYPE.equalDivision, dim_i, triangleK);
+	            
+	            for(int k_i = 0; k_i < triangleK; k_i++) {
+	                String name = Knowledge.makeFuzzyTermName(DIVISION_TYPE.equalDivision, shapeType, k_i + 1);
+	                fuzzySets[dim_i][k_i + 1] = new FuzzyTermTypeForMixed(
+	                    name, shapeType, param[k_i], DIVISION_TYPE.equalDivision, triangleK, k_i);
+	            }
+	        }
+	    }
+
+	    // Create
+	    Knowledge knowledge = Knowledge.getInstance();
+	    knowledge.setFuzzySets(fuzzySets);
+
+	    return;
 	}
 
 	/**

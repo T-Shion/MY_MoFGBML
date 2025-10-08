@@ -1,7 +1,11 @@
 package cilabo.fuzzy.knowledge;
 
+import java.util.List;
+
 import cilabo.main.ExperienceParameter.DIVISION_TYPE;
 import cilabo.main.impl.mixedKnowledge.MixedKnowledge;
+import jfml.membershipfunction.PointSetShapeType;
+import jfml.membershipfunction.PointType;
 import jfml.term.FuzzyTermType;
 
 /**
@@ -28,6 +32,21 @@ public class FuzzyTermTypeForMixed extends FuzzyTermType {
 	 */
 	public FuzzyTermTypeForMixed(String name, int type, float[] param, DIVISION_TYPE divisionType, int partitionNum, int partition_i){
 		super(name, type, param);
+		this.divisionType = divisionType;
+		this.partitionNum = partitionNum;
+		this.partition_i = partition_i;
+	}
+	
+	/**
+	 * PointSetShapeTypeを使用してインスタンスを生成する（循環メンバーシップ関数用）
+	 * @param name ファジィ集合の名前
+	 * @param pointSetShape PointSetShapeTypeのインスタンス
+	 * @param divisionType 分割方式
+	 * @param partitionNum 分割区間の母数
+	 * @param partition_i 分割区間内でのID
+	 */
+	public FuzzyTermTypeForMixed(String name, PointSetShapeType pointSetShape, DIVISION_TYPE divisionType, int partitionNum, int partition_i){
+		super(name, pointSetShape);
 		this.divisionType = divisionType;
 		this.partitionNum = partitionNum;
 		this.partition_i = partition_i;

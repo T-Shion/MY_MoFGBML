@@ -299,6 +299,8 @@ for num in range(len(fish_name)):
 """
 
 fish_name = ['dojo','kawamutsu','motsugo','oikawa','tamoroko']#,'motsugo','oikawa','tamoroko','oikawa','tamoroko'
+# fish_name = ['kawamutsu']#,'motsugo','oikawa','tamoroko','oikawa','tamoroko'
+
 
 numberofclasses = 2
 
@@ -340,6 +342,8 @@ for num in range(len(fish_name)):
     Dataset_kawamutsu_low = fish_name[num] + '(lower)'
 
     Dataset_irri_fuzzy = fish_name[num] + '(irri_fuzzy)'
+    Dataset_irri_fuzzy_3 = fish_name[num] + '(irri_fuzzy_3)'
+    Dataset_everymonth_fuzzy = fish_name[num] + '(everymonth_fuzzy)'
 
     print(fish_name[num])
     
@@ -374,7 +378,9 @@ for num in range(len(fish_name)):
     
     #irrigation_fuzzy
     folder13 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_irri_fuzzy + sep + 'Nomalization_' + Dataset_irri_fuzzy +  sep
-
+    folder14 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_irri_fuzzy_3 + sep + 'Nomalization_' + Dataset_irri_fuzzy_3 +  sep
+    #everymonth_fuzzy
+    folder15 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_everymonth_fuzzy + sep + 'Nomalization_' + Dataset_everymonth_fuzzy +  sep
     #normal
     rf = pd.read_csv('C:\\Users\\TakasakiShion\\Documents\\用水路\\FSS_2024\\results_optuna_RandomForest\\optuna_RF_{}.csv'.format(fish_name[num]))
     #その他
@@ -383,9 +389,12 @@ for num in range(len(fish_name)):
     addFontSize = 20
     
     a(folder1,"r",Dataset_normal)#Normal
-    a(folder2,"b",Dataset_irrigation)#irrigation
-    a(folder13,"g",Dataset_irri_fuzzy)#irrigation_fuzzy
+    # a(folder2,"b",Dataset_irrigation)#irrigation
+    # a(folder13,"g",Dataset_irri_fuzzy)#irrigation_fuzzy
+    # a(folder14,"y",Dataset_irri_fuzzy_3)#irrigation_fuzzy_3
+    a(folder15,"g",Dataset_everymonth_fuzzy)#everymonth_fuzzy
     #a(folder5,"y",Dataset_irrigation3)#irri3
+    # a(folder3,"b",Dataset_Nomalization)#Nomalization
 
 
     plt.xlabel('Error Rate',fontsize=20)
@@ -395,7 +404,7 @@ for num in range(len(fish_name)):
     #normal
     plt.axhline(rf.iloc[0,0],color = "r")
     # irrigation
-    plt.axhline(rf2.iloc[1,1],color = "b")
+    # plt.axhline(rf2.iloc[1,1],color = "b")
     #irrigation-1
     #plt.axhline(rf2.iloc[6,1],color = "b")
     #Nomalization
@@ -405,7 +414,7 @@ for num in range(len(fish_name)):
     #irrigation3
     #plt.axhline(rf2.iloc[3,1],color = "y")
 
-    plt.savefig('C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\図表\\irri_fuzzy\\gragh_{}.png'.format(fish_name[num]))
+    plt.savefig('C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\図表\\everymonth_fuzzy\\gragh_{}.png'.format(fish_name[num]))
     plt.show()
 
 """

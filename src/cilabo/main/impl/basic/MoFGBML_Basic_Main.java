@@ -156,11 +156,23 @@ public class MoFGBML_Basic_Main {
 		trapezoidParams[1] = new float[] {0.3f, 0.7f, 1f, 1f};
 		KnowledgeFactory.createCustomTrapezoidTriangle(0, trapezoidParams, 2,5);// 台形にする属性のインデックス，形状，台形の分割数，三角型の分割数
 		*/
+		/* 台形状とその補集合を使用する場合
 		// 1つ目の台形状のパラメータ [a, b, c, d]
-		float[] firstTrapezoidParams = new float[] {3f / 11f, 5.9f / 11f, 6.1f / 11f, 9f / 11f};
-		
+		float[] firstTrapezoidParams = new float[] {2f / 11f, 5.9f / 11f, 6.1f / 11f, 10f / 11f};
 		// 属性0を台形状とその補集合、他を三角形状（5分割）に設定
 		KnowledgeFactory.createTrapezoidComplementTriangle(0, firstTrapezoidParams, 5);
+		*/
+		
+		// 月の循環性を考慮したメンバーシップ関数（PointSetShapeType使用）
+		// 属性0を月の循環性を考慮した12分割の三角型、他を三角形状（5分割）に設定
+		// ファジィ集合の分割数：Don't care + 12ヶ月 = 13個
+		// 1月と12月はPointSetShapeTypeで2つの三角形を結合し、循環性を正確に表現：
+		// - 1月: PointSetで[-2/11, 0, 2/11]と[10/11, 12/11, 14/11]を結合 → partition_i = 0
+		// - 2月〜11月: 各月1つの通常の三角形 → partition_i = 1〜10
+		// - 12月: PointSetで[9/11, 11/11, 13/11]と[-3/11, -1/11, 1/11]を結合 → partition_i = 11
+		// メンバーシップ度は線形補間により、2つの三角形のOR結合（最大値）が自動的に計算される
+		// ファジィ分割数とメンバーシップ関数の数が完全に一致！
+		KnowledgeFactory.createCyclicMonthTriangle(0, 5);
 
 
 		List<Pair<Integer, Integer>> bounds_Michigan = AbstractMichiganSolution.makeBounds();

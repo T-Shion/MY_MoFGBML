@@ -121,7 +121,8 @@ fish_name = ['dojo(2month-1)','kawamutsu(2month-1)','motsugo(2month-1)','oikawa(
              ]
 """
 
-fish_name = ['dojo(irri_fuzzy)','kawamutsu(irri_fuzzy)','motsugo(irri_fuzzy)','oikawa(irri_fuzzy)','tamoroko(irri_fuzzy)',]
+fish_name = ['kawamutsu(irri_fuzzy)']# 'dojo(irri_fuzzy)','motsugo(irri_fuzzy)','oikawa(irri_fuzzy)','tamoroko(irri_fuzzy)',
+fish_name = ['dojo(everymonth_fuzzy)','kawamutsu(everymonth_fuzzy)','motsugo(everymonth_fuzzy)','oikawa(everymonth_fuzzy)','tamoroko(everymonth_fuzzy)']
 
 
 properties_file_to_use_index = ['consts1.properties','consts2.properties','consts3.properties', 'consts4.properties', 'consts5.properties']
