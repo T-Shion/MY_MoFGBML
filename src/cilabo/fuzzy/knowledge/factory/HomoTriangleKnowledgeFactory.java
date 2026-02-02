@@ -286,6 +286,269 @@ public class HomoTriangleKnowledgeFactory{
 
 	    return;
 	}
+	/**
+	 * 特定の属性に月の循環性と灌漑期を考慮した三角型、他を三角形状から構成されるKnowledgeBaseを生成
+	 * 
+	 * 【循環性の実現】PointSetShapeTypeを使用
+	 * - 灌漑期前期: 普通に三角形
+	 *   - tri: [1/11, 4/11, 7/11]
+	 * - 灌漑期後期: 普通に三角形
+	 *   - tri: [4/11, 7/11, 10/11]
+	 *  - 非灌漑期後期:pointSetShapeTypeで2つの三角形を結合
+	 *    - tri1: [-2/11, 1/11, 4/11]
+	 *    - tri2: [10/11, 1, 1]
+	 *  - 非灌漑期前期:pointSetShapeTypeで2つの三角形を結合
+	 *    - tri1: [0, 1/11, 2/11]
+	 *    - tri2: [7/11, 10/11, 12/11]
+	 * 
+	 * @param irrigationPeriodDimension 灌漑期情報の属性インデックス
+	 * @param triangleK 他の属性の三角形状の分割数
+	 */
+	public void createCyclicIrrigationPeriodTriangle_pointSet(int irrigationPeriodDimension, int triangleK) {
+	    // make fuzzy sets
+	    FuzzyTermTypeForMixed[][] fuzzySets = new FuzzyTermTypeForMixed[dimension][];
+	    
+	    for(int dim_i = 0; dim_i < dimension; dim_i++) {
+	        if(dim_i == irrigationPeriodDimension) {
+	            int irrigationPeriodCount = 4;
+	            // Don't care + 4つの灌漑期 = 5個のファジィ集合
+	            fuzzySets[dim_i] = new FuzzyTermTypeForMixed[irrigationPeriodCount + 1];
+	            
+	            // Don't care を追加
+	            fuzzySets[dim_i][0] = Knowledge.getInstance().makeDontCare();
+	            
+	            // 1. 灌漑期前期: 普通に三角形 [1/11, 4/11, 7/11]
+	            float[] irrigationEarly_tri = new float[] {3f / 11f, 5f / 11f, 7f / 11f};
+	            String irrigationEarly_name = Knowledge.makeFuzzyTermName(
+	                DIVISION_TYPE.equalDivision, 
+	                FuzzyTermType.TYPE_triangularShape, 
+	                1);
+	            
+	            fuzzySets[dim_i][1] = new FuzzyTermTypeForMixed(
+	                irrigationEarly_name, 
+	                FuzzyTermType.TYPE_triangularShape, 
+	                irrigationEarly_tri, 
+	                DIVISION_TYPE.equalDivision, 
+	                irrigationPeriodCount, 
+	                0);  // partition_i = 0（灌漑期前期）
+	            
+	            // 2. 灌漑期後期: 普通に三角形 [4/11, 7/11, 10/11]
+	            float[] irrigationLate_tri = new float[] {5f / 11f, 7f / 11f, 9f / 11f};
+	            String irrigationLate_name = Knowledge.makeFuzzyTermName(
+	                DIVISION_TYPE.equalDivision, 
+	                FuzzyTermType.TYPE_triangularShape, 
+	                2);
+	            
+	            fuzzySets[dim_i][2] = new FuzzyTermTypeForMixed(
+	                irrigationLate_name, 
+	                FuzzyTermType.TYPE_triangularShape, 
+	                irrigationLate_tri, 
+	                DIVISION_TYPE.equalDivision, 
+	                irrigationPeriodCount, 
+	                1);  // partition_i = 1（灌漑期後期）
+	            
+	            // 3. 非灌漑期後期: PointSetShapeTypeで2つの三角形を結合
+	            
+	            float[][] nonIrrigationLate_points = {
+	                {0f, 1f / 2f},      // tri1のx=0での値: (0-(-2/11))/(1/11-(-2/11)) = 2/3
+	                {1f / 11f, 0f},     // tri1のピーク
+	                {7f / 11f, 0f},     // tri1の右端
+	                {9f / 11f, 1f},    // tri2の左端
+	                {1f, 1f}            // tri2のピーク（x=1）
+	            };
+	            PointSetShapeType nonIrrigationLate_pointSet = createPointSetFromList(nonIrrigationLate_points);
+	            
+	            String nonIrrigationLate_name = Knowledge.makeFuzzyTermName(
+	                DIVISION_TYPE.equalDivision, 
+	                FuzzyTerm.TYPE_pointSetShape, 
+	                3);
+	            
+	            fuzzySets[dim_i][3] = new FuzzyTermTypeForMixed(
+	                nonIrrigationLate_name, 
+	                nonIrrigationLate_pointSet, 
+	                DIVISION_TYPE.equalDivision, 
+	                irrigationPeriodCount, 
+	                2);  // partition_i = 2（非灌漑期前期）
+	            
+	            // 4. 非灌漑期前期: PointSetShapeTypeで2つの三角形を結合
+	            float[][] nonIrrigationEarly_points = {
+	                {0f, 1f/2f},     // tri2の左端
+	                {1f / 11f, 1f},    // tri2のピーク
+					{3f / 11f, 1f},           // tri1の左端
+	                {5f / 11f, 0f},     // tri1のピーク
+	                {1f, 0f},     // tri1の右端
+	                
+	            };
+	            PointSetShapeType nonIrrigationEarly_pointSet = createPointSetFromList(nonIrrigationEarly_points);
+	            
+	            String nonIrrigationEarly_name = Knowledge.makeFuzzyTermName(
+	                DIVISION_TYPE.equalDivision, 
+	                FuzzyTerm.TYPE_pointSetShape, 
+	                4);
+	            
+	            fuzzySets[dim_i][4] = new FuzzyTermTypeForMixed(
+	                nonIrrigationEarly_name, 
+	                nonIrrigationEarly_pointSet, 
+	                DIVISION_TYPE.equalDivision, 
+	                irrigationPeriodCount, 
+	                3);  // partition_i = 3（非灌漑期後期）
+	            
+	        } else {
+	            // 三角形状（指定された分割数）
+	            int shapeType = FuzzyTermType.TYPE_triangularShape;
+	            fuzzySets[dim_i] = new FuzzyTermTypeForMixed[triangleK + 1];
+	            
+	            // Don't care を追加
+	            fuzzySets[dim_i][0] = Knowledge.getInstance().makeDontCare();
+	            
+	            // 三角形状パラメータ生成
+	            float[][] param = parameters.triangle(DIVISION_TYPE.equalDivision, dim_i, triangleK);
+	            
+	            for(int k_i = 0; k_i < triangleK; k_i++) {
+	                String name = Knowledge.makeFuzzyTermName(DIVISION_TYPE.equalDivision, shapeType, k_i + 1);
+	                fuzzySets[dim_i][k_i + 1] = new FuzzyTermTypeForMixed(
+	                    name, shapeType, param[k_i], DIVISION_TYPE.equalDivision, triangleK, k_i);
+	            }
+	        }
+	    }
+
+	    // Create
+	    Knowledge knowledge = Knowledge.getInstance();
+	    knowledge.setFuzzySets(fuzzySets);
+
+	    return;
+	}
+	public void createCyclicIrrigationPeriodTriangles(int irrigationPeriodDimension, int triangleK) {
+	    // make fuzzy sets
+	    FuzzyTermTypeForMixed[][] fuzzySets = new FuzzyTermTypeForMixed[dimension][];
+	    
+	    for(int dim_i = 0; dim_i < dimension; dim_i++) {
+	        if(dim_i == irrigationPeriodDimension) {
+	            int irrigationPeriodCount = 4;
+	            // Don't care + 4つの灌漑期 = 5個のファジィ集合
+	            fuzzySets[dim_i] = new FuzzyTermTypeForMixed[irrigationPeriodCount + 1];
+	            
+	            // Don't care を追加
+	            fuzzySets[dim_i][0] = Knowledge.getInstance().makeDontCare();
+	            
+	            // 1. 灌漑期前期: 普通に三角形 [1/11, 4/11, 7/11]
+	            float[] irrigationEarly_tri = new float[] {1f / 11f, 4f / 11f, 7f / 11f};
+	            String irrigationEarly_name = Knowledge.makeFuzzyTermName(
+	                DIVISION_TYPE.equalDivision, 
+	                FuzzyTermType.TYPE_triangularShape, 
+	                1);
+	            
+	            fuzzySets[dim_i][1] = new FuzzyTermTypeForMixed(
+	                irrigationEarly_name, 
+	                FuzzyTermType.TYPE_triangularShape, 
+	                irrigationEarly_tri, 
+	                DIVISION_TYPE.equalDivision, 
+	                irrigationPeriodCount, 
+	                0);  // partition_i = 0（灌漑期前期）
+	            
+	            // 2. 灌漑期後期: 普通に三角形 [4/11, 7/11, 10/11]
+	            float[] irrigationLate_tri = new float[] {4f / 11f, 7f / 11f, 10f / 11f};
+	            String irrigationLate_name = Knowledge.makeFuzzyTermName(
+	                DIVISION_TYPE.equalDivision, 
+	                FuzzyTermType.TYPE_triangularShape, 
+	                2);
+	            
+	            fuzzySets[dim_i][2] = new FuzzyTermTypeForMixed(
+	                irrigationLate_name, 
+	                FuzzyTermType.TYPE_triangularShape, 
+	                irrigationLate_tri, 
+	                DIVISION_TYPE.equalDivision, 
+	                irrigationPeriodCount, 
+	                1);  // partition_i = 1（灌漑期後期）
+	            
+	            // 3. 非灌漑期後期: PointSetShapeTypeで2つの三角形を結合
+	            
+	            float[][] nonIrrigationLate_points = {
+	                {0f, 2f / 3f},      // tri1のx=0での値: (0-(-2/11))/(1/11-(-2/11)) = 2/3
+	                {1f / 11f, 1f},     // tri1のピーク
+	                {4f / 11f, 0f},     // tri1の右端
+	                {10f / 11f, 0f},    // tri2の左端
+	                {1f, 1f / 3f}            // tri2のピーク（x=1）
+	            };
+	            PointSetShapeType nonIrrigationLate_pointSet = createPointSetFromList(nonIrrigationLate_points);
+	            
+	            String nonIrrigationLate_name = Knowledge.makeFuzzyTermName(
+	                DIVISION_TYPE.equalDivision, 
+	                FuzzyTerm.TYPE_pointSetShape, 
+	                3);
+	            
+	            fuzzySets[dim_i][3] = new FuzzyTermTypeForMixed(
+	                nonIrrigationLate_name, 
+	                nonIrrigationLate_pointSet, 
+	                DIVISION_TYPE.equalDivision, 
+	                irrigationPeriodCount, 
+	                2);  // partition_i = 2（非灌漑期前期）
+	            
+	            // 4. 非灌漑期前期: PointSetShapeTypeで2つの三角形を結合
+	            float[][] nonIrrigationEarly_points = {
+	                {0f, 1f/3f},     // tri2の左端
+	                {1f / 11f, 0f},    // tri2のピーク
+					{7f / 11f, 0f},           // tri1の左端
+	                {10f / 11f, 1f},     // tri1のピーク
+	                {1f, 1f /3f},     // tri1の右端
+	                
+	            };
+	            PointSetShapeType nonIrrigationEarly_pointSet = createPointSetFromList(nonIrrigationEarly_points);
+	            
+	            String nonIrrigationEarly_name = Knowledge.makeFuzzyTermName(
+	                DIVISION_TYPE.equalDivision, 
+	                FuzzyTerm.TYPE_pointSetShape, 
+	                4);
+	            
+	            fuzzySets[dim_i][4] = new FuzzyTermTypeForMixed(
+	                nonIrrigationEarly_name, 
+	                nonIrrigationEarly_pointSet, 
+	                DIVISION_TYPE.equalDivision, 
+	                irrigationPeriodCount, 
+	                3);  // partition_i = 3（非灌漑期後期）
+	            
+	            
+	            
+	        } else {
+	            // 三角形状（指定された分割数）
+	            int shapeType = FuzzyTermType.TYPE_triangularShape;
+	            fuzzySets[dim_i] = new FuzzyTermTypeForMixed[triangleK + 1];
+	            
+	            // Don't care を追加
+	            fuzzySets[dim_i][0] = Knowledge.getInstance().makeDontCare();
+	            
+	            // 三角形状パラメータ生成
+	            float[][] param = parameters.triangle(DIVISION_TYPE.equalDivision, dim_i, triangleK);
+	            
+	            for(int k_i = 0; k_i < triangleK; k_i++) {
+	                String name = Knowledge.makeFuzzyTermName(DIVISION_TYPE.equalDivision, shapeType, k_i + 1);
+	                fuzzySets[dim_i][k_i + 1] = new FuzzyTermTypeForMixed(
+	                    name, shapeType, param[k_i], DIVISION_TYPE.equalDivision, triangleK, k_i);
+	            }
+	        }
+	    }
+
+	    // Create
+	    Knowledge knowledge = Knowledge.getInstance();
+	    knowledge.setFuzzySets(fuzzySets);
+
+	    return;
+	}
+
+    /**
+	 * Time属性(属性のインデックス=0)に月の循環性と灌漑期を考慮した三角型、他を三角形状から構成されるKnowledgeBaseを生成
+	 * 最初の月を０とすると，71か月あるので終端は70/70となる．つまり一目盛り1/70となる．
+	 * 
+	 * 【循環性の実現】三角形と台形を使用し，各期の三角形や台形型を結合する．そして４つのファジィ集合を表現する
+	 * - 灌漑期前期: 最初の三角形は[-1/70, 1/70, 3/70]となる．そのあと１２か月ごとに三角形を生成する．最後の三角形は[59/70, 61/70, 63/70]となる．
+	 * - 灌漑期後期: 最初の三角形は[1/70, 3/70, 5/70]となる．そのあと１２か月ごとに三角形を生成する．最後の三角形は[61/70, 63/70, 65/70]となる．
+	 * - 非灌漑期前期: 最初の台形は[3/70, 5/70, 7/70, 9/70]となる．そのあと１２か月ごとに台形を生成する．最後の台形は[63/70, 65/70, 67/70, 69/70]となる．
+	 * - 非灌漑期後期: 最初の台形は[-5/70, -3/70, -1/70, 1/70]となる．そのあと１２か月ごとに台形を生成する．最後の台形は[67/70, 69/70, 71/70, 73/70]となる．
+	 * 
+	 * @param irrigationPeriodDimension 灌漑期情報の属性インデックス
+	 * @param triangleK 他の属性の三角形状の分割数
+	 */
+	            
 
 	/**
 	 * 特定の属性に台形状とその補集合、他を三角形状から構成されるKnowledgeBaseを生成

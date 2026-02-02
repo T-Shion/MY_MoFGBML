@@ -163,7 +163,15 @@ def transform_mon_value_irri_3(x):
         return 2
     else:
         return 3
-    
+def transform_mon_value_irri_4(x):
+    if x == 1 or x == 2  or x == 3 :
+        return 1
+    elif x == 4 or x == 5 or x == 6 :
+        return 2
+    elif x == 7 or x == 8 or x == 9 :
+        return 3
+    elif x == 10 or x == 11 or x == 12 :
+        return 4
 def sin(x):
     sin_val = math.sin((2 * math.pi * x) / 12)
     return (sin_val + 1) / 2
@@ -339,284 +347,42 @@ def two_month_2 (x):
         return 6
     
 # generate dataset
-fish_name = ['dojo']#
+fish_name = ['dojo_CS5','kawamutsu_CS5','motsugo_CS5','oikawa_CS5','tamoroko_CS5']#
 #,'kawamutsu','motsugo','oikawa','tamoroko'
+accuracy = [[None,None,None],[None,None,None],[None,None,None],[None,None,None],[None,None,None]]
 
 for i in range(len(fish_name)):
 
+    file_name = f'C:/Users/TakasakiShion/Documents/用水路/データ関係-3/CSを区別したデータセット（正規化済）/府中用水/{fish_name[i]}.csv'
     
-    infomation = {'ave(5_tri)_accuracy':[None,None],'ave_trees_in_one_best_estimator':[None,None],'ave_depth_one_tree':[None,None],'ave_leaves_one_tree':[None,None],'ave_nodes_one_tree':[None,None]}
-    df_info = pd.DataFrame(infomation)
-
-    node_array = []
-    leaves_array = []
-    depths_array = []
-    accuracy_array = []
-
-    file_folder = 'C:/Users/TakasakiShion/Documents/用水路/データ関係-2/魚種PA/正規化後データ/季節未分類/府中用水/'
-    file_folder1 = 'C:/Users/TakasakiShion/Documents/用水路/データ関係-2/魚種PA/正規化後データ/灌漑期時期区分/府中用水/灌漑期/'
-    file_folder2 = 'C:/Users/TakasakiShion/Documents/用水路/データ関係-2/魚種PA/正規化後データ/灌漑期時期区分/府中用水/非灌漑期/'
-    
-    file_name = file_folder + 'Nomalization(WD~CONm)_{}.csv'.format(fish_name[i])
-    file_name_1 = file_folder1 + 'Nomalization(WD~CONm)_{}.csv'.format(fish_name[i])
-    file_name_2 = file_folder2 + 'Nomalization(WD~CONm)_{}.csv'.format(fish_name[i])
     data = pd.read_csv(file_name)
-    data1 =pd.read_csv(file_name_1)
-    data2 = pd.read_csv(file_name_2)
+    data_1 = data.drop(['Time','Yr','CS','ST'], axis=1)
     #case of normal##########################################################
-    data_1 = data.drop(['ID','Time','Yr','CS','ST'], axis=1)
-    df_shuffled1 = data_1.sample(frac=1, random_state=1).reset_index(drop=True)
-    y = df_shuffled1['Fish'].values
-    df1 = df_shuffled1.drop(['Fish'],axis= 1)
-    X = df1.values
+    df_shuffled = data_1.sample(frac=1, random_state=1).reset_index(drop=True)
+    y = df_shuffled['Fish'].values
+    df = df_shuffled.drop(['Fish'],axis= 1)
     
-    data_2 = data2.drop(['ID','Time','Yr','CS','ST'], axis=1)
-    data_3 = data2.drop(['ID','Time','Yr','CS','ST'], axis=1)
-    df_shuffled1 = data_1.sample(frac=1, random_state=1).reset_index(drop=True)
-    y = df_shuffled1['Fish'].values
-    df1 = df_shuffled1.drop(['Fish'],axis= 1)
-    X = df1.values
-
-    sum_node_mon = 0
-    sum_leaves_mon = 0
-    sum_depth_mon = 0
-    sum_accuracy_mon = 0
-    tree_sum_month = []
-    for randomstate in range(5):
-        node, branches, depth, acc,tree_sum = optuna_RandomForest(X,y,randomstate)
-        sum_node_mon = sum_node_mon + node
-        sum_leaves_mon = sum_leaves_mon + branches
-        sum_depth_mon = sum_depth_mon + depth
-        sum_accuracy_mon = sum_accuracy_mon + acc
-        tree_sum_month.append(tree_sum)
-    
-    #case of irri##########################################################
-    """
-    file_folder1 = 'C:/Users/TakasakiShion/Documents/用水路/データ関係-2/魚種PA/正規化後データ/灌漑期時期区分/府中用水/灌漑期/'
-    file_name1 = file_folder1 + 'Nomalization(WD~CONm)_{}.csv'.format(fish_name[i])
-    data1 = pd.read_csv(file_name1)
-
-    data_1 = data1.drop(['ID','Time','Yr','CS','ST'], axis=1)
-    df_shuffled1 = data_1.sample(frac=1, random_state=1).reset_index(drop=True)
-    y = df_shuffled1['Fish'].values
-    df1 = df_shuffled1.drop(['Fish'],axis= 1)
-    X = df1.values
-    
-    
-    sum_node_mon2 = 0
-    sum_leaves_mon2 = 0
-    sum_depth_mon2 = 0
-    sum_accuracy_mon2 = 0
-    tree_sum_month2 = []
-    for randomstate in range(5):
-        node, branches, depth, acc,tree_sum = optuna_RandomForest(X,y,randomstate)
-        sum_node_mon2 = sum_node_mon2 + node
-        sum_leaves_mon2 = sum_leaves_mon2 + branches
-        sum_depth_mon2 = sum_depth_mon2 + depth
-        sum_accuracy_mon2 = sum_accuracy_mon2 + acc
-        tree_sum_month2.append(tree_sum)
-    """
-    #case of nonirri##########################################################
-    """
-    file_folder2 = 'C:/Users/TakasakiShion/Documents/用水路/データ関係-2/魚種PA/正規化後データ/灌漑期時期区分/府中用水/非灌漑期/'
-    file_name2 = file_folder2 + 'Nomalization(WD~CONm)_{}.csv'.format(fish_name[i])
-    data2 = pd.read_csv(file_name2)
-
-    data_2 = data2.drop(['ID','Time','Yr','CS','ST'], axis=1)
-    df_shuffled2 = data_2.sample(frac=1, random_state=1).reset_index(drop=True)
-    y = df_shuffled2['Fish'].values
-    df2 = df_shuffled2.drop(['Fish'],axis= 1)
-    X = df2.values
-
-    sum_node_mon1 = 0
-    sum_leaves_mon1 = 0
-    sum_depth_mon1 = 0
-    sum_accuracy_mon1 = 0
-    tree_sum_month1 = []
-    for randomstate in range(5):
-        node, branches, depth, acc,tree_sum = optuna_RandomForest(X,y,randomstate)
-        sum_node_mon1 = sum_node_mon1 + node
-        sum_leaves_mon1 = sum_leaves_mon1 + branches
-        sum_depth_mon1 = sum_depth_mon1 + depth
-        sum_accuracy_mon1 = sum_accuracy_mon1 + acc
-        tree_sum_month1.append(tree_sum)
-    
-    """
-    #case of 1- 2month-1##########################################################
-    """
-    data_1 = data.drop(['ID','Time','Yr','CS','ST'], axis=1)
-
-    df_shuffled1 = data_1.sample(frac=1, random_state=1).reset_index(drop=True)
-    df_shuffled1['MON'] = df_shuffled1['MON'].apply(two_month_1)
-    df_shuffled1['MON'] = df_shuffled1['MON']* -1
-
-    y = df_shuffled1['Fish'].values
-    df1 = df_shuffled1.drop(['Fish'],axis= 1)
-    X = df1.values
-    
-    
-    sum_node_1 = 0
-    sum_leaves_1 = 0
-    sum_depth_1 = 0
-    sum_accuracy_1 = 0
-    tree_sum_1 = []
-    for randomstate in range(5):
-        node, branches, depth, acc,tree_sum = optuna_RandomForest(X,y,randomstate)
-        sum_node_1 = sum_node_1 + node
-        sum_leaves_1 = sum_leaves_1 + branches
-        sum_depth_1 = sum_depth_1 + depth
-        sum_accuracy_1 = sum_accuracy_1 + acc
-        tree_sum_1.append(tree_sum)
-
-    #case of 2 - 2month-2######################################################
-    
-    data_2 = data.drop(['ID','Time','Yr','CS','ST'], axis=1)
-
-    df_shuffled2 = data_2.sample(frac=1, random_state=1).reset_index(drop=True)
-    df_shuffled2['MON'] = df_shuffled2['MON'].apply(two_month_2)
-    df_shuffled2['MON'] = df_shuffled2['MON']* -1
-
-    y = df_shuffled2['Fish'].values
-    df2 = df_shuffled2.drop(['Fish'],axis= 1)
-    X = df2.values
-
-    sum_node_2 = 0
-    sum_leaves_2 = 0
-    sum_depth_2 = 0
-    sum_accuracy_2 = 0
-    tree_sum_2 = []
-    for randomstate in range(5):
-        node, branches, depth, acc, tree_sum = optuna_RandomForest(X,y,randomstate)
-        sum_node_2 = sum_node_2 + node
-        sum_leaves_2 = sum_leaves_2 + branches
-        sum_depth_2 = sum_depth_2 + depth
-        sum_accuracy_2 = sum_accuracy_2 + acc
-        tree_sum_2.append(tree_sum)
-    
-    #case of 3 - 気象######################################################
-    
-    data_3 = data.drop(['ID','Time','Yr','CS','ST'], axis=1)
-
-    df_shuffled3 = data_3.sample(frac=1, random_state=1).reset_index(drop=True)
-    df_shuffled3['MON'] = df_shuffled3['MON'].apply(season)
-    df_shuffled3['MON'] = df_shuffled3['MON']* -1
-
-    y = df_shuffled3['Fish'].values
-    df3 = df_shuffled3.drop(['Fish'],axis= 1)
-    X = df3.values
-
-    sum_node_3 = 0
-    sum_leaves_3 = 0
-    sum_depth_3 = 0
-    sum_accuracy_3 = 0
-    tree_sum_3 = []
-    for randomstate in range(5):
-        node, branches, depth, acc, tree_sum = optuna_RandomForest(X,y,randomstate)
-        sum_node_3 = sum_node_3 + node
-        sum_leaves_3 = sum_leaves_3 + branches
-        sum_depth_3 = sum_depth_3 + depth
-        sum_accuracy_3 = sum_accuracy_3 + acc
-        tree_sum_3.append(tree_sum)
-    
-    #case of 4 - 旧暦######################################################
-    
-    data_4 = data.drop(['ID','Time','Yr','CS','ST'], axis=1)
-
-    df_shuffled4 = data_4.sample(frac=1, random_state=1).reset_index(drop=True)
-    df_shuffled4['MON'] = df_shuffled4['MON'].apply(lunar_calendar)
-    df_shuffled3['MON'] = df_shuffled3['MON']* -1
-
-    y = df_shuffled4['Fish'].values
-    df4 = df_shuffled4.drop(['Fish'],axis= 1)
-    X = df4.values
-
-    sum_node_4 = 0
-    sum_leaves_4 = 0
-    sum_depth_4 = 0
-    sum_accuracy_4 = 0
-    tree_sum_4 = []
-    for randomstate in range(5):
-        node, branches, depth, acc, tree_sum = optuna_RandomForest(X,y,randomstate)
-        sum_node_4 = sum_node_4 + node
-        sum_leaves_4 = sum_leaves_4 + branches
-        sum_depth_4 = sum_depth_4 + depth
-        sum_accuracy_4 = sum_accuracy_4 + acc
-        tree_sum_4.append(tree_sum)
-
-    #case of 5 - sin-cos-clo######################################################
-    
-    data_5 = data.drop(['ID','Time','Yr','CS','ST'], axis=1)
-
-    df_shuffled5 = data_5.sample(frac=1, random_state=1).reset_index(drop=True)
-
-    df_shuffled5['SIN'] = df_shuffled5['MON'].apply(sin_clo)
-    df_shuffled5['COS'] = df_shuffled5['MON'].apply(cos_clo)
-    columns = ['COS'] + [col for col in df_shuffled5.columns if col != 'COS']
-    df_shuffled5 = df_shuffled5[columns]
-    columns = ['SIN'] + [col for col in df_shuffled5.columns if col != 'SIN']
-    df_shuffled5 = df_shuffled5[columns]
-    #df_shuffled3['MON'] = df_shuffled3['MON']* -1
-
-    y = df_shuffled5['Fish'].values
-    df5 = df_shuffled5.drop(['Fish'],axis= 1)
-    X = df5.values
-
-    sum_node_5 = 0
-    sum_leaves_5 = 0
-    sum_depth_5 = 0
-    sum_accuracy_5 = 0
-    tree_sum_5 = []
-    for randomstate in range(5):
-        node, branches, depth, acc, tree_sum = optuna_RandomForest(X,y,randomstate)
-        sum_node_5 = sum_node_5 + node
-        sum_leaves_5 = sum_leaves_5 + branches
-        sum_depth_5 = sum_depth_5 + depth
-        sum_accuracy_5 = sum_accuracy_5 + acc
-        tree_sum_5.append(tree_sum)
-    
-    """
-    
-
-    #最良個体識別器の平均誤識別率と平均決定木数、最良個体の決定木１つあたりの統計量
-    df_info.at[0,'ave(5_tri)_accuracy'] = 1 - sum_accuracy_mon2/5
-    df_info.at[1,'ave(5_tri)_accuracy'] = 1 - sum_accuracy_mon1/5
-    #df_info.at[2,'ave(5_tri)_accuracy'] = 1 - sum_accuracy_3/5
-    #df_info.at[3,'ave(5_tri)_accuracy'] = 1 - sum_accuracy_4/5
-    #df_info.at[4,'ave(5_tri)_accuracy'] = 1 - sum_accuracy_5/5
-    #df_info.at[5,'ave(5_tri)_accuracy'] = 1 - sum_accuracy_6/5
-
-    df_info.at[0,'ave_trees_in_one_best_estimator'] = sum(tree_sum_month2)/5
-    df_info.at[1,'ave_trees_in_one_best_estimator'] = sum(tree_sum_month1)/5
-    #df_info.at[2,'ave_trees_in_one_best_estimator'] = sum(tree_sum_3)/5
-    #df_info.at[3,'ave_trees_in_one_best_estimator'] = sum(tree_sum_4)/5
-    #df_info.at[4,'ave_trees_in_one_best_estimator'] = sum(tree_sum_5)/5
-    #df_info.at[5,'ave_trees_in_one_best_estimator'] = sum(tree_sum_6)/5
-
-    df_info.at[0,'ave_depth_one_tree'] = sum_depth_mon2/5
-    df_info.at[1,'ave_depth_one_tree'] = sum_depth_mon1/5
-    #df_info.at[2,'ave_depth_one_tree'] = sum_depth_3/5
-    #df_info.at[3,'ave_depth_one_tree'] = sum_depth_4/5
-    #df_info.at[4,'ave_depth_one_tree'] = sum_depth_5/5
-    #df_info.at[5,'ave_depth_one_tree'] = sum_depth_6/5
-
-    df_info.at[0,'ave_leaves_one_tree'] = sum_leaves_mon2/5
-    df_info.at[1,'ave_leaves_one_tree'] = sum_leaves_mon1/5
-    #df_info.at[2,'ave_leaves_one_tree'] = sum_leaves_3/5
-    #df_info.at[3,'ave_leaves_one_tree'] = sum_leaves_4/5
-    #df_info.at[4,'ave_leaves_one_tree'] = sum_leaves_5/5
-    #df_info.at[5,'ave_leaves_one_tree'] = sum_leaves_6/5
-
-    df_info.at[0,'ave_nodes_one_tree'] = sum_node_mon2/5
-    df_info.at[1,'ave_nodes_one_tree'] = sum_node_mon1/5
-    #df_info.at[2,'ave_nodes_one_tree'] = sum_node_3/5
-    #df_info.at[3,'ave_nodes_one_tree'] = sum_node_4/5
-    #df_info.at[4,'ave_nodes_one_tree'] = sum_node_5/5
-    #df_info.at[5,'ave_nodes_one_tree'] = sum_node_6/5
-
-    
-    name = ['irrigation','nonirrigation']
-    df_info.index = name
-    df_info.to_csv('c:/Users/TakasakiShion/Documents/用水路/preparetion/目的関数変更/optuna_RF_{}.csv'.format(fish_name[i]),index=True)
-
-#一つ当たりの深さ、葉の数、枝数の平均
-#決定木の個数が知りたい
+    for j in range(3):
+        Accuracy_sum = 0
+        if j == 0:
+            X = df.values #12分割
+            for randomstate in range(5):
+                node, branches, depth, acc,tree_sum = optuna_RandomForest(X,y,randomstate)
+                Accuracy_sum = Accuracy_sum + acc
+            accuracy[i][j] = Accuracy_sum / 5
+        elif j == 1:
+            df['MON'] = df['MON'].apply(transform_mon_value_irri_4) #4分割
+            X = df.values
+            for randomstate in range(5):
+                node, branches, depth, acc,tree_sum = optuna_RandomForest(X,y,randomstate)
+                Accuracy_sum = Accuracy_sum + acc
+            accuracy[i][j] = Accuracy_sum / 5
+        elif j == 2:
+            df['MON'] = df['MON'].apply(transform_mon_value_irri) #2分割
+            X = df.values
+            for randomstate in range(5):
+                node, branches, depth, acc,tree_sum = optuna_RandomForest(X,y,randomstate)
+                Accuracy_sum = Accuracy_sum + acc
+            accuracy[i][j] = Accuracy_sum / 5
+df_info = pd.DataFrame(accuracy,index=fish_name,columns=['12Category','4Category','2Category'])
+df_info.to_csv('c:/Users/TakasakiShion/Documents/用水路/ISEM_additional/optuna_RF_category.csv',index=True)

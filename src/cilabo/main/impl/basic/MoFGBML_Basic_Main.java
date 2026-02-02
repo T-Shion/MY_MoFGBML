@@ -146,7 +146,7 @@ public class MoFGBML_Basic_Main {
 		//membershipFunctionの形状を決定
 		Parameters parameters = new Parameters(train);
 		HomoTriangleKnowledgeFactory KnowledgeFactory = new HomoTriangleKnowledgeFactory(parameters);
-		//KnowledgeFactory.create2_3_4_5();//ファジィメンバーシップ関数の分割数を決定&デフォルトの
+		// KnowledgeFactory.create2_3_4_5();//ファジィメンバーシップ関数の分割数を決定&デフォルトの
 		
 		/* 台形型メンバーシップ関数の各台形状を完全に個別指定する
 		float[][] trapezoidParams = new float[2][4];
@@ -156,12 +156,12 @@ public class MoFGBML_Basic_Main {
 		trapezoidParams[1] = new float[] {0.3f, 0.7f, 1f, 1f};
 		KnowledgeFactory.createCustomTrapezoidTriangle(0, trapezoidParams, 2,5);// 台形にする属性のインデックス，形状，台形の分割数，三角型の分割数
 		*/
-		/* 台形状とその補集合を使用する場合
+		//台形状とその補集合を使用する場合
 		// 1つ目の台形状のパラメータ [a, b, c, d]
-		float[] firstTrapezoidParams = new float[] {2f / 11f, 5.9f / 11f, 6.1f / 11f, 10f / 11f};
+		// float[] firstTrapezoidParams = new float[] {3f / 11f, 5.9f / 11f, 6.1f / 11f, 9f / 11f};
 		// 属性0を台形状とその補集合、他を三角形状（5分割）に設定
-		KnowledgeFactory.createTrapezoidComplementTriangle(0, firstTrapezoidParams, 5);
-		*/
+		// KnowledgeFactory.createTrapezoidComplementTriangle(0, firstTrapezoidParams, 5);
+		
 		
 		// 月の循環性を考慮したメンバーシップ関数（PointSetShapeType使用）
 		// 属性0を月の循環性を考慮した12分割の三角型、他を三角形状（5分割）に設定
@@ -172,8 +172,18 @@ public class MoFGBML_Basic_Main {
 		// - 12月: PointSetで[9/11, 11/11, 13/11]と[-3/11, -1/11, 1/11]を結合 → partition_i = 11
 		// メンバーシップ度は線形補間により、2つの三角形のOR結合（最大値）が自動的に計算される
 		// ファジィ分割数とメンバーシップ関数の数が完全に一致！
-		KnowledgeFactory.createCyclicMonthTriangle(0, 5);
+		// KnowledgeFactory.createCyclicMonthTriangle(0, 5);
 
+		//灌漑期を考慮したメンバーシップ関数（PointSetShapeType使用）
+		//属性0を灌漑期を考慮した4分割の三角型、他を三角形状（5分割）に設定
+		//ファジィ集合の分割数：Don't care + 4つの灌漑期 = 5個のファジィ集合
+		//灌漑期前期：普通に三角形 → partition_i = 0
+		//灌漑期後期：普通に三角形 → partition_i = 1
+		//非灌漑期後期：PointSetShapeTypeで2つの三角形を結合 → partition_i = 2
+		//非灌漑期前期：PointSetShapeTypeで2つの三角形を結合 → partition_i = 3
+		//メンバーシップ度は線形補間により、2つの三角形のOR結合（最大値）が自動的に計算される
+		//ファジィ分割数とメンバーシップ関数の数が完全に一致！
+		KnowledgeFactory.createCyclicIrrigationPeriodTriangles(0, 5);
 
 		List<Pair<Integer, Integer>> bounds_Michigan = AbstractMichiganSolution.makeBounds();
 		int numberOfObjectives_Michigan = 1;

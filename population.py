@@ -23,7 +23,7 @@ def a (folder,color,Dataset):
         return {"ruleNum" : RuleNumList, "TraError" : TraErrorList, "TstError" : TstErrorList}
 
     # make trial number cc = {1,...,5}
-    trial = [str(1) + str(cc) for cc in range(1,6,1)]
+    trial = [str(1) + str(cc) for cc in range(1,4,1)]
 
     results = list(map(lambda x : SummaryOneTrial(Dataset, x), trial))
 
@@ -99,7 +99,7 @@ def a (folder,color,Dataset):
     alpha = 0.7
     plt.scatter(x1,er_tra1,color=color,s=rN1,edgecolors="black", alpha= alpha)
 
-def aa (folder,color):
+def aa (folder,color,Dataset):
     def SummaryOneTrial(Dataset, trial):
         
         df_results = pd.read_csv(folder + 'trial' + trial + sep + 'results.csv')
@@ -110,7 +110,7 @@ def aa (folder,color):
         return {"ruleNum" : RuleNumList, "TraError" : TraErrorList, "TstError" : TstErrorList}
 
     # make trial number cc = {1,...,5}
-    trial = [str(1) + str(cc) for cc in range(1,6,1)]
+    trial = [str(1) + str(cc) for cc in range(1,4,1)]
 
     results = list(map(lambda x : SummaryOneTrial(Dataset, x), trial))
 
@@ -304,9 +304,9 @@ fish_name = ['dojo','kawamutsu','motsugo','oikawa','tamoroko']#,'motsugo','oikaw
 
 numberofclasses = 2
 
-rule_num = [55,45,40,55,55]
-error_rate_min = [0.16,0.16,0.12,0.12,0.16]
-error_rate_max = [0.38,0.32,0.26,0.28,0.36]
+rule_num = [45,35,30,35,40]
+error_rate_min = [0.12,0.10,0.10,0.10,0.12]
+error_rate_max = [0.38,0.28,0.24,0.22,0.30]
 DecisionTree_accuracy = [0.765531914893617, 0.7876595744680851, 0.8272340425531916, 0.8148936170212766, 0.7748936170212766]
 
 
@@ -315,7 +315,7 @@ for num in range(len(fish_name)):
     plt.xticks([numberofclasses,5,10,15,20,25,30,35,40,45,50,55,60],fontsize=16)
     # plt.xticks([0,0.05,0.12,0.14,0.16,0.18,0.2,0.22,0.24,0.26,0.28,0.3,0.32,0.34,0.36,0.38,0.40],fontsize=16)
     #適切な範囲に変更
-    plt.yticks([0,0.05,0.12,0.14,0.16,0.18,0.2,0.22,0.24,0.26,0.28,0.3,0.32,0.34,0.36,0.38,0.40],fontsize=16)
+    plt.yticks([0,0.04,0.06,0.08,0.10,0.12,0.14,0.16,0.18,0.2,0.22,0.24,0.26,0.28,0.3,0.32,0.34,0.36,0.38,0.40],fontsize=16)
     #plt.title('test data',fontsize=28,fontname="MS Gothic")
     #plt.legend(fontsize=16)
     plt.grid(True)  # グリッド線を表示
@@ -327,95 +327,83 @@ for num in range(len(fish_name)):
 
     #適切なデータセット名に変更
     Dataset_normal = fish_name[num] + '(normal)'
-    Dataset_Nomalization = fish_name[num] + '(Nomalization)'
-    Dataset_irrigation = fish_name[num] + '(irrigation)'
-    Dataset_irrigation2 = fish_name[num] + '(irrigation-2)'
-    Dataset_irrigation3 = fish_name[num] + '(irrigation-3)'
-    Dataset_season = fish_name[num] + '(気象)'
-    Dataset_lunar_calendar = fish_name[num] + '(旧暦)'
-    Dataset_twomonth_1 = fish_name[num] + '(2month-1)'
-    Dataset_twomonth_2 = fish_name[num] + '(2month-2)'
-    Dataset_sin_cos = fish_name[num] + '(sin-cos)'
-    Dataset_sin_cos_clock = fish_name[num] + '(sin-cos-clock)'
 
-    Dataset_kawamutsu_up = fish_name[num] + '(upper)'
-    Dataset_kawamutsu_low = fish_name[num] + '(lower)'
-
-    Dataset_irri_fuzzy = fish_name[num] + '(irri_fuzzy)'
-    Dataset_irri_fuzzy_3 = fish_name[num] + '(irri_fuzzy_3)'
-    Dataset_everymonth_fuzzy = fish_name[num] + '(everymonth_fuzzy)'
+    Dataset_mean = fish_name[num] + '_mean'
+    Dataset_CS5 = fish_name[num] + '_CS5'
 
     print(fish_name[num])
     
     #適切なパスに変更
     sep = "\\"
-    
+    folders_5trial = [
+        #0_mean_12Months_Categorical
+        'C:\\Users\\TakasakiShion\\Documents\\用水路\\ISEM_additional\\results_12MonthCategorical\\' + Dataset_mean + sep + Dataset_mean +  sep,
+        #1_CS5_12Months_Categorical
+        'C:\\Users\\TakasakiShion\\Documents\\用水路\\ISEM_additional\\results_12MonthCategorical\\' + Dataset_CS5 + sep + Dataset_CS5 +  sep,
+        #2_mean_12Months_FuzzyMembership
+        'C:\\Users\\TakasakiShion\\Documents\\用水路\\ISEM_additional\\results_12FuzzyMembershipFunction\\' + Dataset_mean + sep + Dataset_mean +  sep,
+        #3_CS5_12Months_FuzzyMembership
+        'C:\\Users\\TakasakiShion\\Documents\\用水路\\ISEM_additional\\results_12FuzzyMembershipFunction\\' + Dataset_CS5 + sep + Dataset_CS5 +  sep,
+
+        #4_mean_2FuzzyMembershipFunction_Irrigation
+        'C:\\Users\\TakasakiShion\\Documents\\用水路\\ISEM_additional\\results_2FuzzyMembershipFunction_Irrigation\\' + Dataset_mean + sep + Dataset_mean +  sep,
+        #5_CS5_2FuzzyMembershipFunction_Irrigation
+        'C:\\Users\\TakasakiShion\\Documents\\用水路\\ISEM_additional\\results_2FuzzyMembershipFunction_Irrigation\\' + Dataset_CS5 + sep + Dataset_CS5 +  sep,
+        #6_mean_2MonthCategorical_Irrigation
+        'C:\\Users\\TakasakiShion\\Documents\\用水路\\ISEM_additional\\results_2MonthCategorical\\' + Dataset_mean  + sep + Dataset_mean  +  sep,
+        #7_CS5_2MonthCategorical_Irrigation
+        'C:\\Users\\TakasakiShion\\Documents\\用水路\\ISEM_additional\\results_2MonthCategorical\\' + Dataset_CS5  + sep + Dataset_CS5  +  sep,
+
+        #8_mean_4FuzzyMembershipFunction_Irrigation_No1
+        'C:\\Users\\TakasakiShion\\Documents\\用水路\\ISEM_additional\\results_4FuzzyMembershipFunction_Irrigation_No1\\' + Dataset_mean + sep + Dataset_mean +  sep,
+        #9_CS5_4FuzzyMembershipFunction_Irrigation_No1  
+        'C:\\Users\\TakasakiShion\\Documents\\用水路\\ISEM_additional\\results_4FuzzyMembershipFunction_Irrigation_No1\\' + Dataset_CS5 + sep + Dataset_CS5 +  sep,
+        #10_mean_4FuzzyMembershipFunction_Irrigation_No2
+        'C:\\Users\\TakasakiShion\\Documents\\用水路\\ISEM_additional\\results_4FuzzyMembershipFunction_Irrigation_No2\\' + Dataset_mean + sep + Dataset_mean +  sep,
+        #11_CS5_4FuzzyMembershipFunction_Irrigation_No2
+        'C:\\Users\\TakasakiShion\\Documents\\用水路\\ISEM_additional\\results_4FuzzyMembershipFunction_Irrigation_No2\\' + Dataset_CS5 + sep + Dataset_CS5 +  sep,
+        #12_mean_4MonthCategorical_Irrigation
+        'C:\\Users\\TakasakiShion\\Documents\\用水路\\ISEM_additional\\results_4MonthCategorical\\' + Dataset_mean  + sep + Dataset_mean  +  sep,
+        #13_CS5_4MonthCategorical_Irrigation
+        'C:\\Users\\TakasakiShion\\Documents\\用水路\\ISEM_additional\\results_4MonthCategorical\\' + Dataset_CS5  + sep + Dataset_CS5  +  sep,
+
+        #14_mean_Time_Categorical
+        'C:\\Users\\TakasakiShion\\Documents\\用水路\\ISEM_additional\\results_Time_Categorical\\' + Dataset_mean + '_Categorical' + sep + Dataset_mean +'_Categorical'+  sep,
+        #15_CS5_Time_Categorical
+        'C:\\Users\\TakasakiShion\\Documents\\用水路\\ISEM_additional\\results_Time_Categorical\\' + Dataset_CS5 + '_Categorical' + sep + Dataset_CS5 +'_Categorical'+  sep,
+    ]
+    folders_CV = [
+        'C:\\Users\\TakasakiShion\\Documents\\用水路\\ISEM_additional\\results_CV_12MonthCategorical\\' + fish_name[num] + sep + fish_name[num] +  sep,
+        'C:\\Users\\TakasakiShion\\Documents\\用水路\\ISEM_additional\\results_CV_12FuzzyMembershipFunction\\' + fish_name[num] + sep + fish_name[num] +  sep,
+        'C:\\Users\\TakasakiShion\\Documents\\用水路\\ISEM_additional\\results_CV_2MonthCategorical\\' + fish_name[num]  + sep + fish_name[num] +  sep,
+        'C:\\Users\\TakasakiShion\\Documents\\用水路\\ISEM_additional\\results_CV_2FuzzyMembershipFunction_Irrigation\\' + fish_name[num] + sep + fish_name[num] +  sep,
+        'C:\\Users\\TakasakiShion\\Documents\\用水路\\ISEM_additional\\results_CV_4MonthCategorical\\' + fish_name[num]  + sep + fish_name[num] +  sep,
+        'C:\\Users\\TakasakiShion\\Documents\\用水路\\ISEM_additional\\results_CV_4FuzzyMembershipFunction_Irrigation_No1\\' + fish_name[num] + sep + fish_name[num] +  sep,
+        'C:\\Users\\TakasakiShion\\Documents\\用水路\\ISEM_additional\\results_CV_4FuzzyMembershipFunction_Irrigation_No2\\' + fish_name[num] + sep + fish_name[num] +  sep,
+        
+    ]
+    #min
     #normal
-    folder1 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_normal + sep + 'Nomalization_' + Dataset_normal +  sep 
-    #irrigation
-    folder2 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_irrigation + sep + 'Nomalization_' + Dataset_irrigation +  sep
-    #Nomalization
-    folder3 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_Nomalization + sep + 'Nomalization_' + Dataset_Nomalization +  sep
-    #irrigation2
-    folder4 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_irrigation2 + sep + 'Nomalization_' + Dataset_irrigation2 +  sep
-    #irrigation3
-    folder5 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_irrigation3 + sep + 'Nomalization_' + Dataset_irrigation3 +  sep
-    #気象
-    folder6 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_season + sep + 'Nomalization_' + Dataset_season +  sep
-    #旧暦
-    folder7 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_lunar_calendar + sep + 'Nomalization_' + Dataset_lunar_calendar +  sep
-    #2month-1
-    folder8 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_twomonth_1 + sep + 'Nomalization_' + Dataset_twomonth_1 +  sep
-    #2month-2
-    folder9 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_twomonth_2 + sep + 'Nomalization_' + Dataset_twomonth_2 +  sep
-    #sin-cos
-    folder9 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_sin_cos + sep + 'Nomalization_' + Dataset_sin_cos +  sep
-    #sincos_clock
-    folder10 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_sin_cos_clock + sep + 'Nomalization_' + Dataset_sin_cos_clock +  sep
-    
-    folder11 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_kawamutsu_up + sep + 'Nomalization_' + Dataset_kawamutsu_up +  sep
-    folder12 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_kawamutsu_low + sep + 'Nomalization_' + Dataset_kawamutsu_low +  sep
-    
-    #irrigation_fuzzy
-    folder13 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_irri_fuzzy + sep + 'Nomalization_' + Dataset_irri_fuzzy +  sep
-    folder14 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_irri_fuzzy_3 + sep + 'Nomalization_' + Dataset_irri_fuzzy_3 +  sep
-    #everymonth_fuzzy
-    folder15 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_everymonth_fuzzy + sep + 'Nomalization_' + Dataset_everymonth_fuzzy +  sep
-    #normal
-    rf = pd.read_csv('C:\\Users\\TakasakiShion\\Documents\\用水路\\FSS_2024\\results_optuna_RandomForest\\optuna_RF_{}.csv'.format(fish_name[num]))
-    #その他
-    rf2 = pd.read_csv('C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\RandomForest\\optuna_RF_{}.csv'.format(fish_name[num]))
+    rf = pd.read_csv('c:/Users/TakasakiShion/Documents/用水路/ISEM_additional/optuna_RF_category.csv',index_col=0)
 
     addFontSize = 20
     
-    a(folder1,"r",Dataset_normal)#Normal
-    # a(folder2,"b",Dataset_irrigation)#irrigation
-    # a(folder13,"g",Dataset_irri_fuzzy)#irrigation_fuzzy
-    # a(folder14,"y",Dataset_irri_fuzzy_3)#irrigation_fuzzy_3
-    a(folder15,"g",Dataset_everymonth_fuzzy)#everymonth_fuzzy
-    #a(folder5,"y",Dataset_irrigation3)#irri3
-    # a(folder3,"b",Dataset_Nomalization)#Nomalization
+    a(folders_5trial[9],"r",fish_name[num])#Categorical
+    a(folders_5trial[11],"b",fish_name[num])#Categorical
+    a(folders_5trial[13],"g",fish_name[num])#Categorical
 
+    # a(folders[7],"r",Dataset_CS5)#FuzzyMembership
+    #a(folders[12],"g",Dataset_mean)#irrigation_fuzzy
 
-    plt.xlabel('Error Rate',fontsize=20)
+    plt.xlabel('Number of Rules',fontsize=20)
     plt.ylabel('Error Rate',fontsize=20)
     plt.tight_layout()
     #ランダムフォレストの誤識別率
     #normal
-    plt.axhline(rf.iloc[0,0],color = "r")
-    # irrigation
-    # plt.axhline(rf2.iloc[1,1],color = "b")
-    #irrigation-1
-    #plt.axhline(rf2.iloc[6,1],color = "b")
-    #Nomalization
-    #plt.axhline(rf2.iloc[0,1],color = "b")
-    #irrigation2
-    #plt.axhline(rf2.iloc[7,1],color = "g")
-    #irrigation3
-    #plt.axhline(rf2.iloc[3,1],color = "y")
+    plt.axhline(1 - rf.iloc[num, 2],color = "r")
 
-    plt.savefig('C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\図表\\everymonth_fuzzy\\gragh_{}.png'.format(fish_name[num]))
-    plt.show()
+    plt.savefig('C:\\Users\\TakasakiShion\\Documents\\用水路\\ISEM_additional\\Figure\\4Membership_withRF\\{}.png'.format(fish_name[num]))
+    plt.close()
 
 """
 

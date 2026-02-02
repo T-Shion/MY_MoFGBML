@@ -121,11 +121,18 @@ fish_name = ['dojo(2month-1)','kawamutsu(2month-1)','motsugo(2month-1)','oikawa(
              ]
 """
 
-fish_name = ['kawamutsu(irri_fuzzy)']# 'dojo(irri_fuzzy)','motsugo(irri_fuzzy)','oikawa(irri_fuzzy)','tamoroko(irri_fuzzy)',
-fish_name = ['dojo(everymonth_fuzzy)','kawamutsu(everymonth_fuzzy)','motsugo(everymonth_fuzzy)','oikawa(everymonth_fuzzy)','tamoroko(everymonth_fuzzy)']
+            
+fish_name = ['dojo_mean_2irri', 'dojo_CS5_2irri','dojo_mean_4irri','dojo_CS5_4irri',
+            'kawamutsu_mean_2irri', 'kawamutsu_CS5_2irri','kawamutsu_mean_4irri','kawamutsu_CS5_4irri',
+            'motsugo_mean_2irri', 'motsugo_CS5_2irri','motsugo_mean_4irri','motsugo_CS5_4irri',
+            'oikawa_mean_2irri', 'oikawa_CS5_2irri','oikawa_mean_4irri','oikawa_CS5_4irri',
+            'tamoroko_mean_2irri', 'tamoroko_CS5_2irri','tamoroko_mean_4irri','tamoroko_CS5_4irri']
 
-
+fish_name = ['dojo', 'kawamutsu','motsugo','oikawa','tamoroko',
+            ]
 properties_file_to_use_index = ['consts1.properties','consts2.properties','consts3.properties', 'consts4.properties', 'consts5.properties']
+# 5回実行　全てのデータを使う場合・CVではない場合・シードのみ変更
+"""
 for i in range(5):
 
     properties_file_to_use = properties_file_to_use_index[i]
@@ -138,7 +145,7 @@ for i in range(5):
 
         if __name__ == "__main__":
             
-            Dataset = "Nomalization_" + fish_name[j]
+            Dataset = fish_name[j]
 
             requests = [{"trial" : f"{1}_{i+1}",
                         "dataset" : Dataset, 
@@ -154,4 +161,33 @@ for i in range(5):
             for result in detection_async_parallel(requests):
                 
                 print(result)
+
+"""
+# CVの場合・シードは変更しない
+properties_file_to_use = properties_file_to_use_index[0]
+# プロパティファイルをコピー
+if not copy_properties_file(properties_file_to_use):
+    print("プロパティファイルのコピーに失敗しました。デフォルトのconsts.propertiesを使用します。")
+
+# 実行
+for j in range(len(fish_name)):
+
+    if __name__ == "__main__":
+        
+        Dataset = fish_name[j]
+
+        requests = [{"trial" : f"{1}_{i+1}",
+                    "dataset" : Dataset, 
+                    "jarFile" : "target\\MoFGBML-23.0.0-SNAPSHOT-Basic3.jar", 
+                    "algroithmID" : f"Basic\\{Dataset}",
+                    "parallelCores" : "3",
+                    "experimentID" : f"trial{1}{i+1}",
+                    "trainFile" : f"dataset\\{Dataset}_cal_{1}_{i+1}.dat",
+                    "testFile" : f"dataset\\{Dataset}_val_{1}_{i+1}.dat"} \
+                    for i in range(0,3,1)]
+                    
+        
+        for result in detection_async_parallel(requests):
+            
+            print(result)
 
