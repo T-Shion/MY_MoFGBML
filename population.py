@@ -220,11 +220,11 @@ def plot_accuracy_pair_distribution(folder, color, Dataset):
         y.append(tst_acc)
         sizes.append(count * 60)  # 試行数ベースのサイズスケーリング
 
-    # プロット
-    plt.figure(figsize=(8, 6))
+    # プロット（既存の図に追加、新規作成しない）
     plt.scatter(x, y, s=sizes, color=color, alpha=0.7, edgecolors='black')
 
 plt.rc('font', family='Times New Roman')
+
 """
 #府中用水
 fish_name = ["aburahaya","ayu","dojo","funa","hotoke.dojo","kamatsuka","kawamutsu","koi","kokuchi.bass","medaka","motsugo","mugitsuku","namazu","nigoi","oikawa","shima.dojo","sugomoroko","takahaya","tamoroko","yoshinobori"]
@@ -306,11 +306,13 @@ numberofclasses = 2
 rule_num = [55,45,40,55,55]
 error_rate_min = [0.16,0.16,0.12,0.12,0.16]
 error_rate_max = [0.38,0.32,0.26,0.28,0.36]
-DecisionTree_accuracy = [0.765531914893617, 0.7876595744680851, 0.8272340425531916, 0.8148936170212766, 0.7748936170212766]
+DecisionTree_accuracy = [0.765531914893617 , 0.7876595744680851, 0.8272340425531916, 0.8148936170212766, 0.7748936170212766]
 
 rule_num = [45]
-error_rate_min = [0.14]
-error_rate_max = [0.30]
+x_min = [0.1]
+x_max = [0.24]
+y_min = [0.1]
+y_max = [0.24]
 
 for num in range(len(fish_name)):
     #適切な範囲に変更
@@ -322,25 +324,14 @@ for num in range(len(fish_name)):
     #plt.legend(fontsize=16)
 
     #適切な範囲に変更
-    plt.xlim(0,rule_num[num])
-    plt.xlim(error_rate_min[num],error_rate_max[num])
-    plt.ylim(error_rate_min[num],error_rate_max[num])
+    plt.xlim(x_min[num],x_max[num])
+    plt.ylim(y_min[num],y_max[num])
+    plt.grid()
 
     #適切なデータセット名に変更
-    Dataset_normal = fish_name[num] + '(normal)'
-    Dataset_Nomalization = fish_name[num] + '(Nomalization)'
-    Dataset_irrigation = fish_name[num] + '(irrigation)'
-    Dataset_irrigation2 = fish_name[num] + '(irrigation-2)'
-    Dataset_irrigation3 = fish_name[num] + '(irrigation-3)'
-    Dataset_season = fish_name[num] + '(気象)'
-    Dataset_lunar_calendar = fish_name[num] + '(旧暦)'
-    Dataset_twomonth_1 = fish_name[num] + '(2month-1)'
-    Dataset_twomonth_2 = fish_name[num] + '(2month-2)'
-    Dataset_sin_cos = fish_name[num] + '(sin-cos)'
-    Dataset_sin_cos_clock = fish_name[num] + '(sin-cos-clock)'
+    Dataset_CS5 = fish_name[num] + '_CS5'
+    Dataset_CS5_merge_riv = fish_name[num] + '_CS5_merge_riv'
 
-    Dataset_kawamutsu_up = fish_name[num] + '(upper)'
-    Dataset_kawamutsu_low = fish_name[num] + '(lower)'
 
     print(fish_name[num])
     
@@ -348,53 +339,34 @@ for num in range(len(fish_name)):
     sep = "\\"
     
     #normal
-    folder1 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_normal + sep + 'Nomalization_' + Dataset_normal +  sep 
-    folder1 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\準備期間\\目的関数変更\\results_No2\\Nomalization_' + Dataset_normal + sep + 'Nomalization_' + Dataset_normal +  sep 
+    folder1 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\目的関数変更\\results\\irri_nonirri\\' +  Dataset_CS5 + sep + Dataset_CS5 +  sep 
+    folder2 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\目的関数変更\\results\\merge_river\\rule10\\' +  Dataset_CS5_merge_riv + sep + Dataset_CS5_merge_riv +  sep 
     #irrigation
-    folder2 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_irrigation + sep + 'Nomalization_' + Dataset_irrigation +  sep
-    #Nomalization
-    folder3 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_Nomalization + sep + 'Nomalization_' + Dataset_Nomalization +  sep
-    #irrigation2
-    folder4 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_irrigation2 + sep + 'Nomalization_' + Dataset_irrigation2 +  sep
-    #irrigation3
-    folder5 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_irrigation3 + sep + 'Nomalization_' + Dataset_irrigation3 +  sep
-    #気象
-    folder6 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_season + sep + 'Nomalization_' + Dataset_season +  sep
-    #旧暦
-    folder7 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_lunar_calendar + sep + 'Nomalization_' + Dataset_lunar_calendar +  sep
-    #2month-1
-    folder8 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_twomonth_1 + sep + 'Nomalization_' + Dataset_twomonth_1 +  sep
-    #2month-2
-    folder9 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_twomonth_2 + sep + 'Nomalization_' + Dataset_twomonth_2 +  sep
-    #sin-cos
-    folder9 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_sin_cos + sep + 'Nomalization_' + Dataset_sin_cos +  sep
-    #sincos_clock
-    folder10 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_sin_cos_clock + sep + 'Nomalization_' + Dataset_sin_cos_clock +  sep
-    
-    folder11 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_kawamutsu_up + sep + 'Nomalization_' + Dataset_kawamutsu_up +  sep
-    folder12 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_kawamutsu_low + sep + 'Nomalization_' + Dataset_kawamutsu_low +  sep
+
     
 
     #normal
-    rf = pd.read_csv('C:\\Users\\TakasakiShion\\Documents\\用水路\\FSS_2024\\results_optuna_RandomForest\\optuna_RF_{}.csv'.format(fish_name[num]))
-    #その他
-    rf2 = pd.read_csv('C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\RandomForest\\optuna_RF_{}.csv'.format(fish_name[num]))
+    # rf = pd.read_csv('C:\\Users\\TakasakiShion\\Documents\\用水路\\FSS_2024\\results_optuna_RandomForest\\optuna_RF_{}.csv'.format(fish_name[num]))
+    # #その他
+    # rf2 = pd.read_csv('C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\RandomForest\\optuna_RF_{}.csv'.format(fish_name[num]))
 
     addFontSize = 20
     
-    a(folder1,"r",Dataset_kawamutsu_low)#Nomlizatio
-    #a(folder9,"g",Dataset_twomonth_2)#sin-cos
-    #a(folder5,"y",Dataset_irrigation3)#irri3
+    # 図を一度だけ作成（最初の呼び出し前に）
+    plt.figure(figsize=(8, 6))
+    plot_accuracy_pair_distribution(folder1,"r",Dataset_CS5)#Nomlizatio
+    # plot_accuracy_pair_distribution(folder2,"b",Dataset_CS5_merge_riv)#Nomlization
+    #a(folder2,"b",Dataset_CS5_merge_riv)#Nomlization
 
 
     plt.xlabel('Error Rate',fontsize=20)
     plt.ylabel('Error Rate',fontsize=20)
-    plt.tight_layout()
+    plt.tight_layout(pad=1.5)  # 余白を追加
     #ランダムフォレストの誤識別率
     #normal
-    plt.axhline(rf.iloc[0,0],color = "b")
+    #plt.axhline(rf.iloc[0,0],color = "b")
     #normal
-    plt.axhline(0.191,color = "r")
+    #plt.axhline(0.191,color = "r")
     #irrigation-1
     #plt.axhline(rf2.iloc[6,1],color = "b")
     #Nomalization

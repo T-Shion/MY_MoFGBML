@@ -31,7 +31,7 @@ public final class ErrorRate_nonirri <S extends PittsburghSolution<?>>{
 			Pattern<?> pattern = train.getPattern(i);//i番目のパターンを得る
 			Pattern<?> pattern_M = train_month.getPattern(i);
 			
-			if (pattern_M.getAttributeValue(0) == - 2.0) {//-1.0 || pattern_M.getAttributeValue(0) == -2.0 || pattern_M.getAttributeValue(0) == -3.0 || pattern_M.getAttributeValue(0 )== -4.0 || pattern_M.getAttributeValue(0) == -10.0 || pattern_M.getAttributeValue(0) == -11.0 || pattern_M.getAttributeValue(0) == -12.0
+			if ( pattern_M.getAttributeValue(0) == -2.0 ) {//-2.0 pattern_M.getAttributeValue(0) == - 1.0|| pattern_M.getAttributeValue(0) == -2.0 || pattern_M.getAttributeValue(0) == -3.0 || pattern_M.getAttributeValue(0 )== -4.0 || pattern_M.getAttributeValue(0) == -10.0 || pattern_M.getAttributeValue(0) == -11.0 || pattern_M.getAttributeValue(0) == -12.0
 				MichiganSolution<?> winnerSolution_nonirri = solution.classify(pattern);//勝者となったミシガンルール
 				
 				numberOfnonIrrigationSize++;

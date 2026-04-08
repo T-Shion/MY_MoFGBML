@@ -275,25 +275,26 @@ def plot_accuracy_pair_distribution_sep(folder, color, tri):
 plt.rc('font', family='Times New Roman')
 
 fish_name = ['dojo','kawamutsu','motsugo','oikawa','tamoroko']#,'motsugo','oikawa','tamoroko'
-fish_name = ['dojo']
-colors = ['r','r','y','g','r']
+fish_name = ['dojo','kawamutsu','motsugo','oikawa','tamoroko']
+colors = ['r','b','y','g','c']
 numberofclasses = 2
 
 error_rate_min = [0.16,0.16,0.12,0.12,0.16]
 error_rate_max = [0.28,0.32,0.26,0.28,0.36]
 DecisionTree_accuracy = [0.765531914893617, 0.7876595744680851, 0.8272340425531916, 0.8148936170212766, 0.7748936170212766]
 
-
-error_rate_min_irri =[0.14]
-error_rate_max_irri = [0.22]
-error_rate_min_nonirri = [0.18]
-error_rate_max_nonirri = [0.26]
+x_min = [0.24,0.18,0.14,0.16,0.22]
+x_max = [0.38,0.28,0.28,0.30,0.36]
+y_min = [0.16,0.20,0.00,0.04,0.06]
+y_max = [0.36,0.30,0.16,0.26,0.22]
 
 for num in range(len(fish_name)):
 
     #適切なデータセット名に変更
-    Dataset_normal = fish_name[num] + '(2015_2019)'
-    Dataset_Nomalization = fish_name[num] + '(Nomalization)'
+    #適切なデータセット名に変更
+    Dataset_CS5 = fish_name[num] + '_CS5'
+    Dataset_CS5_merge_riv = fish_name[num] + '_CS5_merge_riv'
+
 
     print(fish_name[num])
     
@@ -301,27 +302,30 @@ for num in range(len(fish_name)):
     sep = "\\"
     
     #normal
-    folder1 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\preparetion\\目的関数変更\\年次変更\\results_RULE10\\Nomalization_' + Dataset_normal + sep + 'Nomalization_' + Dataset_normal +  sep 
-    #irrigation
-    #folder2 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\results_correct\\Nomalization_' + Dataset_irrigation + sep + 'Nomalization_' + Dataset_irrigation +  sep
-    #Nomalization
+    folder1 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\目的関数変更\\results\\irri_nonirri\\rule10\\' +  Dataset_CS5 + sep + Dataset_CS5 +  sep 
+    folder2 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\目的関数変更\\results\\merge_river\\rule10_900000\\' +  Dataset_CS5_merge_riv + sep + Dataset_CS5_merge_riv +  sep 
+
     
-    #randomforest
-    rf = pd.read_csv('C:\\Users\\TakasakiShion\\Documents\\用水路\\preparetion\\目的関数変更\\RandomForest\\sep_irri\\optuna_RF_{}.csv'.format(fish_name[num]))
+    #適切なパスに変更
+    sep = "\\"
+    
+    
+    #RandomForest
+    # rf = pd.read_csv('C:\\Users\\TakasakiShion\\Documents\\用水路\\preparetion\\目的関数変更\\RandomForest\\sep_irri\\optuna_RF_{}.csv'.format(fish_name[num]))
     addFontSize = 15
     #５試行全て同じにプロット
     #plot_accuracy_pair_distribution(folder1, "b", Dataset_normal)
     #５試行別々でプロット
     #plot_accuracy_pair_distribution_sep(folder1, colors[1], str(11+1))
     #"""
-    for i in range(1):
-        
-        plot_accuracy_pair_distribution_sep(folder1, colors[i], str(11+i))
+    for i in range(5):
+        print(str(11+i))
+        plot_accuracy_pair_distribution_sep(folder2, colors[i], str(11+i))
     #"""
 
-    plt.xlabel('Error Rate (Irrigation)',fontsize=17)
-    plt.ylabel('Error Rate (Non-Irrigation)',fontsize=17)
-    plt.tight_layout()
+    plt.xlabel('Error Rate (Futyu)',fontsize=17)# Fuchuyosui -> Non-Irrigation
+    plt.ylabel('Error Rate (Yagawa)',fontsize=17)# Yagawa -> Irrigation
+    plt.tight_layout(pad=1.5)
     #ランダムフォレストの誤識別率
     #plt.axvline(rf['ave(5_tri)_accuracy'][0])
     #plt.axhline(rf['ave(5_tri)_accuracy'][1])
@@ -329,14 +333,14 @@ for num in range(len(fish_name)):
 
     #適切な保存方法に変更
     #plt.savefig('C:\\Users\\TakasakiShion\\Documents\\用水路\\iFuzzy2024-2\\図表\\2month\\gragh_{}.png'.format(fish_name[num]))
-    plt.xticks([0,0.05,0.10,0.12,0.14,0.16,0.18,0.2,0.22,0.24,0.26,0.28,0.3,0.32,0.34,0.36,0.38,0.40,0.42, 0.44],fontsize=17)
+    plt.xticks([0,0.02,0.04,0.06,0.08,0.10,0.12,0.14,0.16,0.18,0.2,0.22,0.24,0.26,0.28,0.3,0.32,0.34,0.36,0.38,0.40,0.42, 0.44],fontsize=17)
     #適切な範囲に変更
-    plt.yticks([0,0.05,0.10,0.12,0.14,0.16,0.18,0.2,0.22,0.24,0.26,0.28,0.3,0.32,0.34,0.36,0.38,0.40],fontsize=17)
+    plt.yticks([0,0.02,0.04,0.06,0.08,0.10,0.12,0.14,0.16,0.18,0.2,0.22,0.24,0.26,0.28,0.3,0.32,0.34,0.36,0.38,0.40,0.42, 0.44],fontsize=17)
     #plt.title('test data',fontsize=28,fontname="MS Gothic")
     #plt.legend(fontsize=16)
     #適切な範囲に変更
-    plt.xlim(error_rate_min_irri[num],error_rate_max_irri[num])
-    plt.ylim(error_rate_min_nonirri[num],error_rate_max_nonirri[num])
+    plt.xlim(x_min[num],x_max[num])
+    plt.ylim(y_min[num],y_max[num])
     plt.grid()
-    #plt.savefig('C:\\Users\\TakasakiShion\\Documents\\用水路\\dojo.png', dpi = 400)
-    plt.show()
+    plt.savefig(f'C:\\Users\\TakasakiShion\\Documents\\用水路\\目的関数変更\\Figure\\merge_rive\\rule10_900000\\{fish_name[num]}.png', dpi = 400)
+    plt.close()

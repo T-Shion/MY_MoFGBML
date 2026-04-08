@@ -63,7 +63,7 @@ public final class ErrorRate_irri <S extends PittsburghSolution<?>>{
 				}
 			}
 			//灌漑期の場合分け
-			if (pattern_M.getAttributeValue(0) == -1.0) {// -5.0 || pattern_M.getAttributeValue(0) == -6.0 || pattern_M.getAttributeValue(0) == -7.0 || pattern_M.getAttributeValue(0 )== -8.0 || pattern_M.getAttributeValue(0) == -9.0
+			if ( pattern_M.getAttributeValue(0) == -1.0 ) {// -1.0 pattern_M.getAttributeValue(0) == -5.0 || pattern_M.getAttributeValue(0) == -6.0 || pattern_M.getAttributeValue(0) == -7.0 || pattern_M.getAttributeValue(0 )== -8.0 || pattern_M.getAttributeValue(0) == -9.0
 				numberOfIrrigationSize++;
 				if(winnerSolution_irri != null) {
 				/* If a winner rule correctly classify a pattern,

@@ -150,7 +150,7 @@ public class MoFGBML_Basic_Main {
 		//membershipFunctionの形状を決定
 		Parameters parameters = new Parameters(train);
 		HomoTriangleKnowledgeFactory KnowledgeFactory = new HomoTriangleKnowledgeFactory(parameters);
-		//KnowledgeFactory.create2_3_4_5();//ファジィメンバーシップ関数の分割数を決定&デフォルトの
+		KnowledgeFactory.create2_3_4_5();//ファジィメンバーシップ関数の分割数を決定&デフォルトの
 		
 		// 台形型メンバーシップ関数の各台形状を完全に個別指定する
 		float[][] trapezoidParams = new float[2][4];
@@ -158,7 +158,7 @@ public class MoFGBML_Basic_Main {
 		trapezoidParams[0] = new float[] {0f, 0f, 0.3f, 0.7f};
 		// 2番目の台形状: [0.3, 0.7, 1, 1]
 		trapezoidParams[1] = new float[] {0.3f, 0.7f, 1f, 1f};
-		KnowledgeFactory.createCustomTrapezoidTriangle(12, trapezoidParams, 2,5);// 台形にする属性のインデックス，形状，台形の分割数，三角型の分割数
+		// KnowledgeFactory.createCustomTrapezoidTriangle(12, trapezoidParams, 2,5);// 台形にする属性のインデックス，形状，台形の分割数，三角型の分割数
 
 		List<Pair<Integer, Integer>> bounds_Michigan = AbstractMichiganSolution.makeBounds();
 		int numberOfObjectives_Michigan = 1;
