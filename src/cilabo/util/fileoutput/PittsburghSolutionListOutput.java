@@ -72,7 +72,28 @@ public class PittsburghSolutionListOutput{
 		        for (int i = 0; i < numAttributes; i++) {
 		          header.append(",Attr").append(i);
 		        }
-		        header.append(",ClassLabel,RuleWeight,NumberOfClassifierPatterns,NumberOfWinner");
+		        
+		        Object classLabelValue = solutionList.get(0).getVariable(0).getRule().getClassLabel().getClassLabelValue();
+		        if (classLabelValue instanceof Integer[]) {
+		          Integer[] classLabels = (Integer[]) classLabelValue;
+		          for (int i = 0; i < classLabels.length; i++) {
+		            header.append(",Label").append(i + 1);
+		          }
+		        } else {
+		          header.append(",ClassLabel");
+		        }
+		        
+		        Object ruleWeightValue = solutionList.get(0).getVariable(0).getRule().getRuleWeight().getRuleWeightValue();
+		        if (ruleWeightValue instanceof Double[]) {
+		          Double[] ruleWeights = (Double[]) ruleWeightValue;
+		          for (int i = 0; i < ruleWeights.length; i++) {
+		            header.append(",CF").append(i + 1);
+		          }
+		        } else {
+		          header.append(",RuleWeight");
+		        }
+		        
+		        header.append(",NumberOfClassifierPatterns,NumberOfWinner");
 		        bufferedWriter.write(header.toString());
 		        bufferedWriter.newLine();
 		        

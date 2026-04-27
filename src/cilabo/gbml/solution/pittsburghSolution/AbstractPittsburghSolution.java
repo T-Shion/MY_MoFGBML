@@ -90,10 +90,10 @@ public abstract class AbstractPittsburghSolution <michiganSolution extends Michi
 		}
 		
 		// ClassLabel
-		str.append(separator).append(rule.getRule().getClassLabel().toString());
+		appendCsvValues(str, rule.getRule().getClassLabel().getClassLabelValue(), separator);
 		
 		// RuleWeight
-		str.append(separator).append(rule.getRule().getRuleWeight().getRuleWeightValue());
+		appendCsvValues(str, rule.getRule().getRuleWeight().getRuleWeightValue(), separator);
 		
 		// Attributes: NumberOfClassifierPatterns, NumberOfWinner
 		// 属性のキーは完全なクラス名（パッケージ名を含む）
@@ -104,5 +104,27 @@ public abstract class AbstractPittsburghSolution <michiganSolution extends Michi
 		str.append(separator).append(numWinner != null ? numWinner.toString() : "0");
 		
 		return str.toString();
+	}
+
+	private void appendCsvValues(StringBuilder str, Object value, String separator) {
+		if(value == null) {
+			str.append(separator);
+			return;
+		}
+		if(value instanceof Integer[]) {
+			Integer[] array = (Integer[])value;
+			for(Integer v : array) {
+				str.append(separator).append(String.valueOf(v));
+			}
+			return;
+		}
+		if(value instanceof Double[]) {
+			Double[] array = (Double[])value;
+			for(Double v : array) {
+				str.append(separator).append(String.valueOf(v));
+			}
+			return;
+		}
+		str.append(separator).append(String.valueOf(value));
 	}
 }

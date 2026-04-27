@@ -25,7 +25,7 @@ import org.uma.jmetal.util.pseudorandom.JMetalRandom;
 import cilabo.data.DataSet;
 import cilabo.data.DataSetManager;
 import cilabo.data.Input;
-import cilabo.data.pattern.impl.Pattern_Basic;
+import cilabo.data.pattern.impl.Pattern_MultiClass;
 import cilabo.fuzzy.classifier.Classifier;
 import cilabo.fuzzy.classifier.classification.Classification;
 import cilabo.fuzzy.classifier.classification.impl.SingleWinnerRuleSelection;
@@ -34,8 +34,8 @@ import cilabo.fuzzy.knowledge.factory.HomoTriangleKnowledgeFactory;
 import cilabo.fuzzy.knowledge.membershipParams.Parameters;
 import cilabo.fuzzy.rule.Rule.RuleBuilder;
 import cilabo.fuzzy.rule.antecedent.factory.impl.HeuristicRuleGenerationMethod;
-import cilabo.fuzzy.rule.consequent.factory.impl.MoFGBML_Learning;
-import cilabo.fuzzy.rule.impl.Rule_Basic;
+import cilabo.fuzzy.rule.consequent.factory.impl.MoFGBML_Learning_MultiLabel;
+import cilabo.fuzzy.rule.impl.Rule_MultiClass;
 import cilabo.gbml.algorithm.HybridMoFGBMLwithNSGAII;
 import cilabo.gbml.objectivefunction.michigan.RuleLength;
 import cilabo.gbml.objectivefunction.pittsburgh.ErrorRate;
@@ -49,6 +49,7 @@ import cilabo.gbml.solution.michiganSolution.MichiganSolution.MichiganSolutionBu
 import cilabo.gbml.solution.michiganSolution.impl.MichiganSolution_Basic;
 import cilabo.gbml.solution.pittsburghSolution.impl.PittsburghSolution_Basic;
 import cilabo.main.Consts;
+import cilabo.main.ExperienceParameter;
 import cilabo.utility.Output;
 import cilabo.utility.Parallel;
 import cilabo.utility.Random;
@@ -112,9 +113,10 @@ public class MoFGBML_Basic_Main {
 		JMetalRandom.getInstance().setSeed(Consts.RAND_SEED);
 
 		/* Load Dataset ======================== */
-		Input.loadTrainTestFiles_Basic(MoFGBML_Basic_CommandLineArgs.trainFile, MoFGBML_Basic_CommandLineArgs.testFile);
-		DataSet<Pattern_Basic> test = (DataSet<Pattern_Basic>) DataSetManager.getInstance().getTests().get(0);
-		DataSet<Pattern_Basic> train = (DataSet<Pattern_Basic>) DataSetManager.getInstance().getTrains().get(0);
+		ExperienceParameter.classlabel = ExperienceParameter.CLASS_LABEL.Multi;
+		Input.loadTrainTestFiles_MultiClass(MoFGBML_Basic_CommandLineArgs.trainFile, MoFGBML_Basic_CommandLineArgs.testFile);
+		DataSet<Pattern_MultiClass> test = getMultiClassDataSet(DataSetManager.getInstance().getTests().get(0));
+		DataSet<Pattern_MultiClass> train = getMultiClassDataSet(DataSetManager.getInstance().getTrains().get(0));
 
 		/** XML ファイル出力用インスタンスの生成*/
 		XML_manager.getInstance();
@@ -139,7 +141,7 @@ public class MoFGBML_Basic_Main {
 	/**
 	 *
 	 */
-	public static void HybridStyleMoFGBML (DataSet<Pattern_Basic> train, DataSet<Pattern_Basic> test) {
+	public static void HybridStyleMoFGBML (DataSet<Pattern_MultiClass> train, DataSet<Pattern_MultiClass> test) {
 		Random.getInstance().initRandom(2022);
 		String sep = File.separator;
 		
@@ -193,24 +195,24 @@ public class MoFGBML_Basic_Main {
 		int numberOfObjectives_Pittsburgh = 2;
 		int numberOfConstraints_Pittsburgh = 0;
 
-		RuleBuilder<Rule_Basic, ?, ?> ruleBuilder = new Rule_Basic.RuleBuilder_Basic(
+		RuleBuilder<Rule_MultiClass, ?, ?> ruleBuilder = new Rule_MultiClass.RuleBuilder_MultiClas(
 				new HeuristicRuleGenerationMethod(train),
-				new MoFGBML_Learning(train));
+				new MoFGBML_Learning_MultiLabel(train));
 
-		MichiganSolutionBuilder<MichiganSolution_Basic<Rule_Basic>> michiganSolutionBuilder
-			= new MichiganSolution_Basic.MichiganSolutionBuilder_Basic<Rule_Basic>(
+		MichiganSolutionBuilder<MichiganSolution_Basic<Rule_MultiClass>> michiganSolutionBuilder
+			= new MichiganSolution_Basic.MichiganSolutionBuilder_Basic<Rule_MultiClass>(
 					bounds_Michigan,
 					numberOfObjectives_Michigan,
 					numberOfConstraints_Michigan,
 					ruleBuilder);
 
-		Classification<MichiganSolution_Basic<Rule_Basic>> classification = new SingleWinnerRuleSelection<MichiganSolution_Basic<Rule_Basic>>();
+		Classification<MichiganSolution_Basic<Rule_MultiClass>> classification = new SingleWinnerRuleSelection<MichiganSolution_Basic<Rule_MultiClass>>();
 
-		Classifier<MichiganSolution_Basic<Rule_Basic>> classifier = new Classifier_basic<>(classification);
+		Classifier<MichiganSolution_Basic<Rule_MultiClass>> classifier = new Classifier_basic<>(classification);
 
 		/* MOP: Multi-objective Optimization Problem */
-		Problem<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_Basic>>> problem =
-				new PittsburghFGBML_Basic<MichiganSolution_Basic<Rule_Basic>>(
+		Problem<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>> problem =
+				new PittsburghFGBML_Basic<MichiganSolution_Basic<Rule_MultiClass>>(
 						numberOfvariables_Pittsburgh,
 						numberOfObjectives_Pittsburgh,
 						numberOfConstraints_Pittsburgh,
@@ -223,25 +225,25 @@ public class MoFGBML_Basic_Main {
 		double crossoverProbability = 1.0;
 
 		/* Michigan operation */
-		CrossoverOperator<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_Basic>>> michiganX
-				= new MichiganCrossover<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_Basic>>, MichiganSolution_Basic<Rule_Basic>>(Consts.MICHIGAN_CROSS_RT, train);
+		CrossoverOperator<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>> michiganX
+				= new MichiganCrossover<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>, MichiganSolution_Basic<Rule_MultiClass>>(Consts.MICHIGAN_CROSS_RT, train);
 		/* Pittsburgh operation */
-		CrossoverOperator<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_Basic>>> pittsburghX
-				= new PittsburghCrossover<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_Basic>>, MichiganSolution_Basic<Rule_Basic>>(Consts.PITTSBURGH_CROSS_RT);
+		CrossoverOperator<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>> pittsburghX
+				= new PittsburghCrossover<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>, MichiganSolution_Basic<Rule_MultiClass>>(Consts.PITTSBURGH_CROSS_RT);
 		/* Hybrid-style crossover */
-		CrossoverOperator<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_Basic>>> crossover
-				= new HybridGBMLcrossover<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_Basic>>, MichiganSolution_Basic<Rule_Basic>>(crossoverProbability, Consts.MICHIGAN_OPE_RT, michiganX, pittsburghX);
+		CrossoverOperator<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>> crossover
+				= new HybridGBMLcrossover<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>, MichiganSolution_Basic<Rule_MultiClass>>(crossoverProbability, Consts.MICHIGAN_OPE_RT, michiganX, pittsburghX);
 		/* Mutation: Pittsburgh-style GBML specific mutation operator. */
-		MutationOperator<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_Basic>>> mutation
-				= new PittsburghMutation<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_Basic>>, MichiganSolution_Basic<Rule_Basic>>(train);
+		MutationOperator<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>> mutation
+				= new PittsburghMutation<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>, MichiganSolution_Basic<Rule_MultiClass>>(train);
 
 		/* Termination: Number of total evaluations */
 		Termination termination = new TerminationByEvaluations(Consts.TERMINATE_EVALUATION);
 
 
 		/* Algorithm: Hybrid-style MoFGBML with NSGA-II */
-		HybridMoFGBMLwithNSGAII<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_Basic>>> algorithm
-			= new HybridMoFGBMLwithNSGAII<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_Basic>>>(problem,
+		HybridMoFGBMLwithNSGAII<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>> algorithm
+			= new HybridMoFGBMLwithNSGAII<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>>(problem,
 											Consts.POPULATION_SIZE,
 											Consts.OFFSPRING_POPULATION_SIZE,
 											Consts.OUTPUT_FREQUENCY,
@@ -259,12 +261,12 @@ public class MoFGBML_Basic_Main {
 		/* ============== */
 
 		/* Non-dominated solutions in final generation */
-		List<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_Basic>>> nonDominatedSolutions = algorithm.getResult();
+		List<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>> nonDominatedSolutions = algorithm.getResult();
 
 		/* archive population */
-		Set<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_Basic>>> ARC = algorithm.getArchivePopulation();
+		Set<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>> ARC = algorithm.getArchivePopulation();
 
-		List<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_Basic>>> ARCList = new ArrayList<>(ARC);
+		List<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>> ARCList = new ArrayList<>(ARC);
 
 		/*アーカイブから非劣解を抽出（分割なしversion）*/
 		//List<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_Basic>>> nonDominatedSolutionsARC = SolutionListUtils.getNonDominatedSolutions(ARCList);
@@ -274,7 +276,7 @@ public class MoFGBML_Basic_Main {
 		int numberOfSublists = 100;
 
 		//サブリストを格納するリスト
-		List<List<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_Basic>>>> partitionedList = new ArrayList<>();
+		List<List<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>>> partitionedList = new ArrayList<>();
 
 		//分割に用いるパラメータの算出
 		int totalSize = ARCList.size();
@@ -290,12 +292,12 @@ public class MoFGBML_Basic_Main {
         }
 
         // partitionedList内の各サブリストにgetNonDominatedSolutionsを適用し、結果を統合
-        List<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_Basic>>> mergedList = partitionedList.stream()
+        List<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>> mergedList = partitionedList.stream()
                 .flatMap(list -> SolutionListUtils.getNonDominatedSolutions(list).stream())
                 .collect(Collectors.toList());
 
         //統合後のリストから非劣解を抽出し，最終的な個体群とする
-        List<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_Basic>>> nonDominatedSolutionsARC = SolutionListUtils.getNonDominatedSolutions(mergedList);
+        List<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>> nonDominatedSolutionsARC = SolutionListUtils.getNonDominatedSolutions(mergedList);
 
         //バグ含むのでコメントアウト（修正するならJmetal仕様のメソッドを書き換える）
 		/*new SolutionListOutput(nonDominatedSolutions)
@@ -325,13 +327,13 @@ public class MoFGBML_Basic_Main {
 
 		//Results of final generation
 	    ArrayList<String> strs = new ArrayList<>();
-	    String str = "pop,train,NR,RL,Cover,RW,test";
+	    String str = "pop,train_exact_match_error,NR,RL,Cover,CFmean,test_exact_match_error";
 	    strs.add(str);
 
 	    for(int i = 0; i < nonDominatedSolutions.size(); i++) {
             double errorRatetrain = nonDominatedSolutions.get(i).getObjective(0);
             double NR = nonDominatedSolutions.get(i).getObjective(1);
-            RuleLength<MichiganSolution_Basic<Rule_Basic>> RuleLengthFunc = new RuleLength<MichiganSolution_Basic<Rule_Basic>>();
+            RuleLength<MichiganSolution_Basic<Rule_MultiClass>> RuleLengthFunc = new RuleLength<MichiganSolution_Basic<Rule_MultiClass>>();
             double TotalRuleLength = 0;
             for (int j = 0; j < nonDominatedSolutions.get(i).getNumberOfVariables(); j++) {
                  double RuleLength = RuleLengthFunc.function(nonDominatedSolutions.get(i).getVariable(j));
@@ -377,14 +379,13 @@ public class MoFGBML_Basic_Main {
 
             double TotalRW = 0;
             for (int j = 0; j < nonDominatedSolutions.get(i).getNumberOfVariables(); j++) {
-                double RW = (Double) nonDominatedSolutions.get(i).getVariable(j).getRuleWeight().getRuleWeightValue();
-                TotalRW += RW;
+                TotalRW += getAverageRuleWeight(nonDominatedSolutions.get(i).getVariable(j).getRuleWeight().getRuleWeightValue());
             }
             double AveRW = TotalRW/(nonDominatedSolutions.get(i).getNumberOfVariables());
 
 
-            ErrorRate<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_Basic>>> function1
-			= new ErrorRate<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_Basic>>>();
+            ErrorRate<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>> function1
+			= new ErrorRate<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>>();
 		    double errorRatetest = function1.function(nonDominatedSolutions.get(i), test);
 
 	    	str = String.valueOf(i);
@@ -401,13 +402,13 @@ public class MoFGBML_Basic_Main {
 
 	    //Results of archive population
 	    ArrayList<String> strsARC = new ArrayList<>();
-	    String strARC = "pop,train,NR,RL,Cover,RW,test";
+	    String strARC = "pop,train_exact_match_error,NR,RL,Cover,CFmean,test_exact_match_error";
 	    strsARC.add(strARC);
 
 	    for(int i = 0; i < nonDominatedSolutionsARC.size(); i++) {
             double errorRatetrainARC = nonDominatedSolutionsARC.get(i).getObjective(0);
             double NRARC = nonDominatedSolutionsARC.get(i).getObjective(1);
-            RuleLength<MichiganSolution_Basic<Rule_Basic>> RuleLengthFuncARC = new RuleLength<MichiganSolution_Basic<Rule_Basic>>();
+            RuleLength<MichiganSolution_Basic<Rule_MultiClass>> RuleLengthFuncARC = new RuleLength<MichiganSolution_Basic<Rule_MultiClass>>();
             double TotalRuleLengthARC = 0;
             for (int j = 0; j < nonDominatedSolutionsARC.get(i).getNumberOfVariables(); j++) {
                  double RuleLengthARC = RuleLengthFuncARC.function(nonDominatedSolutionsARC.get(i).getVariable(j));
@@ -453,13 +454,12 @@ public class MoFGBML_Basic_Main {
 
             double TotalRWARC = 0;
             for (int j = 0; j < nonDominatedSolutionsARC.get(i).getNumberOfVariables(); j++) {
-                double RWARC = (Double) nonDominatedSolutionsARC.get(i).getVariable(j).getRuleWeight().getRuleWeightValue();
-                TotalRWARC += RWARC;
+                TotalRWARC += getAverageRuleWeight(nonDominatedSolutionsARC.get(i).getVariable(j).getRuleWeight().getRuleWeightValue());
             }
             double AveRWARC = TotalRWARC/(nonDominatedSolutionsARC.get(i).getNumberOfVariables());
 
-            ErrorRate<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_Basic>>> function1ARC
-			= new ErrorRate<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_Basic>>>();
+            ErrorRate<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>> function1ARC
+			= new ErrorRate<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>>();
 		    double errorRatetestARC = function1ARC.function(nonDominatedSolutionsARC.get(i), test);
 
 	    	strARC = String.valueOf(i);
@@ -475,5 +475,28 @@ public class MoFGBML_Basic_Main {
 	    Output.writeln(fileNameARC, strsARC, false);
 
 		return;
+	}
+
+	private static double getAverageRuleWeight(Object ruleWeightValue) {
+		if(ruleWeightValue instanceof Double) {
+			return (Double) ruleWeightValue;
+		}
+		if(ruleWeightValue instanceof Double[]) {
+			Double[] multiRuleWeight = (Double[])ruleWeightValue;
+			if(multiRuleWeight.length == 0) {
+				return 0.0;
+			}
+			double sum = 0.0;
+			for(Double w : multiRuleWeight) {
+				sum += w;
+			}
+			return sum / multiRuleWeight.length;
+		}
+		throw new IllegalArgumentException("Unsupported rule weight type: " + ruleWeightValue.getClass());
+	}
+
+	@SuppressWarnings("unchecked")
+	private static DataSet<Pattern_MultiClass> getMultiClassDataSet(DataSet<?> dataSet) {
+		return (DataSet<Pattern_MultiClass>) dataSet;
 	}
 }
