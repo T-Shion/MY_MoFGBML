@@ -99,7 +99,7 @@ def copy_properties_file(source_properties_file):
 
 # 直接読み込んで編集する方法
 properties_file = 'C:/Users/TakasakiShion/Documents/MoFGBML/MoFGBML_Basic/consts.properties'
-riv_name = ['Fuchu', 'Yagawa']
+riv_name = ['Flags']
 #modify_property(properties_file, 'RAND_SEED', '2')
 
 """"""
