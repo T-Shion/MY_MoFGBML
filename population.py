@@ -5,12 +5,14 @@ Created on Tue Dec 21 15:35:00 2021
 @author: konishi
 """
 
+from nt import umask
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 import csv
 from collections import defaultdict
 
+from collections import Counter
 
 def a (folder,color,Dataset):
     def SummaryOneTrial(Dataset, trial):
@@ -23,7 +25,7 @@ def a (folder,color,Dataset):
         return {"ruleNum" : RuleNumList, "TraError" : TraErrorList, "TstError" : TstErrorList}
 
     # make trial number cc = {1,...,5}
-    trial = [str(1) + str(cc) for cc in range(1,4,1)]
+    trial = [str(1) + str(cc) for cc in range(1,12,1)]
 
     results = list(map(lambda x : SummaryOneTrial(Dataset, x), trial))
 
@@ -99,6 +101,91 @@ def a (folder,color,Dataset):
     alpha = 0.7
     plt.scatter(x1,er_tra1,color=color,s=rN1,edgecolors="black", alpha= alpha)
 
+def a_single_trial_train(folder, color, Dataset, target_trial):
+    def SummaryOneTrial(Dataset, trial):
+        
+        df_results = pd.read_csv(folder + 'trial' + str(trial) + sep + 'results.csv')
+        RuleNumList = list(df_results['NR'])
+        TraErrorList = list(df_results['train'])
+        TstErrorList = list(df_results['test'])
+
+        return {"ruleNum" : RuleNumList, "TraError" : TraErrorList, "TstError" : TstErrorList}
+
+    results = [SummaryOneTrial(Dataset, target_trial)]
+
+    ruleNum = [results[0]["ruleNum"]]
+
+    TraError = [results[0]["TraError"]]
+
+    TstError = [results[0]["TstError"]]
+
+    rN=np.array(ruleNum)
+    er_tra=np.array(TraError)
+    er_tst=np.array(TstError)
+
+    for i in range(len(rN)):
+        for j in range(len(rN[i])):
+            sum1=0
+            sum2=0
+            sum3=0
+            for k in reversed(range(len(rN[i]))):
+            
+                if rN[i][j]==rN[i][k]:
+                    sum1+=1
+                    sum2+=er_tra[i][k]
+                    sum3+=er_tst[i][k]
+            if sum1!=0:
+                ave1=sum2/sum1
+                ave2=sum3/sum1
+        
+            for k in reversed(range(len(rN[i]))):
+            
+                if rN[i][j]==rN[i][k]:
+                    er_tra[i][j]=ave1
+                    er_tra[i][k]=ave1
+                    er_tst[i][j]=ave2
+                    er_tst[i][k]=ave2
+
+    rNmax=max([max(x) for x in rN])+1
+
+    rNmax=round(rNmax)
+    temp_rN=[0]*rNmax
+    temp_tra=[0]*rNmax
+    temp_tst=[0]*rNmax
+    
+    for i in range(len(rN)):
+        for j in range(rNmax):
+            if j in rN[i]:
+                temp_rN[j]+=1
+                temp_r=[0]*rNmax
+                temp_tr=[0]*rNmax
+                temp_ts=[0]*rNmax
+                for k in range(len(rN[i])):
+                    if rN[i][k]==j:
+                        temp_r[j]+=1
+                        temp_tr[j]+=er_tra[i][k]
+                        temp_ts[j]+=er_tst[i][k]
+                if temp_r[j]!=0:
+                    temp_tra[j]+=temp_tr[j]/temp_r[j]
+                    temp_tst[j]+=temp_ts[j]/temp_r[j]
+
+    for j in range(rNmax):
+        if temp_rN[j]!=0:
+            temp_tra[j]=temp_tra[j]/temp_rN[j]
+            temp_tst[j]=temp_tst[j]/temp_rN[j]
+
+
+    # 1試行のみだとカウントが少なく点が小さくなるため、少し大きくする（例：5倍）
+    rN1 = [x * addFontSize * 5 for x in temp_rN]
+    x1 = np.arange(rNmax)
+    er_tra1=temp_tra
+    er_tst1=temp_tst
+
+    x1=np.ma.masked_where(x1<numberofclasses,x1)
+
+    alpha = 0.7
+    plt.scatter(x1,er_tra1,color=color,s=rN1,edgecolors="black", alpha= alpha)
+
 def aa (folder,color,Dataset):
     def SummaryOneTrial(Dataset, trial):
         
@@ -110,7 +197,7 @@ def aa (folder,color,Dataset):
         return {"ruleNum" : RuleNumList, "TraError" : TraErrorList, "TstError" : TstErrorList}
 
     # make trial number cc = {1,...,5}
-    trial = [str(1) + str(cc) for cc in range(1,4,1)]
+    trial = [str(1) + str(cc) for cc in range(1,12,1)]
 
     results = list(map(lambda x : SummaryOneTrial(Dataset, x), trial))
 
@@ -186,6 +273,89 @@ def aa (folder,color,Dataset):
 
     alpha = 0.7
     plt.scatter(x1,er_tst1,color=color,s=rN1,edgecolors="black", alpha= alpha)
+def a_single_trial_tst(folder, color, Dataset, target_trial):
+    def SummaryOneTrial(Dataset, trial):
+        
+        df_results = pd.read_csv(folder + 'trial' + str(trial) + sep + 'results.csv')
+        RuleNumList = list(df_results['NR'])
+        TraErrorList = list(df_results['train'])
+        TstErrorList = list(df_results['test'])
+
+        return {"ruleNum" : RuleNumList, "TraError" : TraErrorList, "TstError" : TstErrorList}
+
+    results = [SummaryOneTrial(Dataset, target_trial)]
+
+    ruleNum = [results[0]["ruleNum"]]
+
+    TraError = [results[0]["TraError"]]
+
+    TstError = [results[0]["TstError"]]
+
+    rN=np.array(ruleNum)
+    er_tra=np.array(TraError)
+    er_tst=np.array(TstError)
+
+    for i in range(len(rN)):
+        for j in range(len(rN[i])):
+            sum1=0
+            sum2=0
+            sum3=0
+            for k in reversed(range(len(rN[i]))):
+            
+                if rN[i][j]==rN[i][k]:
+                    sum1+=1
+                    sum2+=er_tra[i][k]
+                    sum3+=er_tst[i][k]
+            if sum1!=0:
+                ave1=sum2/sum1
+                ave2=sum3/sum1
+        
+            for k in reversed(range(len(rN[i]))):
+            
+                if rN[i][j]==rN[i][k]:
+                    er_tra[i][j]=ave1
+                    er_tra[i][k]=ave1
+                    er_tst[i][j]=ave2
+                    er_tst[i][k]=ave2
+
+    rNmax=max([max(x) for x in rN])+1
+
+    rNmax=round(rNmax)
+    temp_rN=[0]*rNmax
+    temp_tra=[0]*rNmax
+    temp_tst=[0]*rNmax
+    
+    for i in range(len(rN)):
+        for j in range(rNmax):
+            if j in rN[i]:
+                temp_rN[j]+=1
+                temp_r=[0]*rNmax
+                temp_tr=[0]*rNmax
+                temp_ts=[0]*rNmax
+                for k in range(len(rN[i])):
+                    if rN[i][k]==j:
+                        temp_r[j]+=1
+                        temp_tr[j]+=er_tra[i][k]
+                        temp_ts[j]+=er_tst[i][k]
+                if temp_r[j]!=0:
+                    temp_tra[j]+=temp_tr[j]/temp_r[j]
+                    temp_tst[j]+=temp_ts[j]/temp_r[j]
+
+    for j in range(rNmax):
+        if temp_rN[j]!=0:
+            temp_tra[j]=temp_tra[j]/temp_rN[j]
+            temp_tst[j]=temp_tst[j]/temp_rN[j]
+
+    # 1試行のみだとカウントが少なく点が小さくなるため、少し大きくする（例：5倍）
+    rN1 = [x * addFontSize * 5 for x in temp_rN]
+    x1 = np.arange(rNmax)
+    er_tra1=temp_tra
+    er_tst1=temp_tst
+
+    x1=np.ma.masked_where(x1<numberofclasses,x1)
+
+    alpha = 0.7
+    plt.scatter(x1,er_tst1,color=color,s=rN1,edgecolors="black", alpha= alpha)
 
 #if Dataset =='nigoi' or Dataset =='sugomoroko' or Dataset =='shima.dojo' or Dataset =='kokuchi.bass' or Dataset =='ayu' or Dataset =='mugitsuku':
     None
@@ -224,89 +394,27 @@ def plot_accuracy_pair_distribution(folder, color, Dataset):
     plt.figure(figsize=(8, 6))
     plt.scatter(x, y, s=sizes, color=color, alpha=0.7, edgecolors='black')
 
-plt.rc('font', family='Times New Roman')
-"""
-#府中用水
-fish_name = ["aburahaya","ayu","dojo","funa","hotoke.dojo","kamatsuka","kawamutsu","koi","kokuchi.bass","medaka","motsugo","mugitsuku","namazu","nigoi","oikawa","shima.dojo","sugomoroko","takahaya","tamoroko","yoshinobori"]
-#fish_name = []府中用水の欠落魚種
-#矢川
-#fish_name = ["aburahaya","ayu","dojo","funa","hotoke.dojo","kamatsuka","kawamutsu","koi","medaka","motsugo","namazu","oikawa","takahaya","tamoroko","yoshinobori"]
-#fish_name = ["kokuchi.bass","mugitsuku","nigoi","shima.dojo","sugomoroko"]矢川の欠落魚種
-
-#riv = '矢川'
-riv = '府中用水'
-mon_ = 'month'
-mon = 'no_month'
-to = 'tra'
-#to = 'tst'
-
-for num in range(len(fish_name)):
-    #適切なクラス数に変更
-    numberofclasses = 2
-
-    rf_1 = pd.read_csv('C:/Users/TakasakiShion/Documents/用水路/データ関係-2/魚種PA/正規化後データ/季節未分類/RF_ave_{}_{}_{}.csv'.format(riv,mon_,to))
-    rf_2 = pd.read_csv('C:/Users/TakasakiShion/Documents/用水路/データ関係-2/魚種PA/正規化後データ/季節未分類/RF_ave_{}_{}_{}.csv'.format(riv,mon,to))
-    
-    #府中用水
-    if num == 5 or num == 8 or num == 15 or num == 16 or num == 17:
-        numberofclasses = 1
-    y_min=[0.15,0.00,0.15,0.05,0.05,0.05,0.15,0.05,0.00,0.10,0.10,0.00,0.00,0.00,0.10,0.00,0.00,0.05,0.15,0.05]
-    y_max=[0.30,0.05,0.35,0.15,0.10,0.15,0.30,0.15,0.05,0.20,0.25,0.10,0.05,0.05,0.25,0.05,0.05,0.10,0.35,0.20]
-    x_max=[20,5,45,20,5,5,35,25,5,20,30,20,15,10,40,5,5,15,45,20]
-    
-    #矢川
-    #if num == 1 or num == 3 or num == 5 or num == 7 or num == 8 or num == 9 or num == 10 or num == 11:
-    #    numberofclasses = 1
-    #y_min=[0.15,0.00,0.10,0.00,0.20,0.00,0.15,0.00,0.05,0.00,0.00,0.00,0.15,0.05,0.00]
-    #y_max=[0.30,0.05,0.25,0.05,0.40,0.05,0.30,0.05,0.10,0.05,0.05,0.05,0.25,0.10,0.10]
-    #x_max=[35,5,30,5,45,5,40,5,15,5,5,5,30,10,20]
+#1試行のみを出力
 
 
-    #適切な範囲に変更
-    plt.xticks([numberofclasses,5,10,15,20,25,30,35,40,45],fontsize=16)
-    #適切な範囲に変更
-    plt.yticks([0,0.05,0.1,0.15,0.2,0.25,0.30,0.35,0.4,0.45],fontsize=16)
-    #plt.title('test data',fontsize=28,fontname="MS Gothic")
-    #plt.legend(fontsize=16)
-    plt.grid()
-    #適切な範囲に変更
-    plt.xlim(0,x_max[num])
-    plt.ylim(y_min[num],y_max[num])
 
-
-    #適切なデータセット名に変更
-    Dataset = fish_name[num]
-    #適切なパスに変更
-    sep = "\\"
-    #folder = 'C:\\Users\\TakasakiShion\\Documents\\MoFGBML\\MoFGBML_Basic\\results' + sep + 'Basic' + sep + 'Nomalization_' + Dataset+ sep + 'Nomalization_' + Dataset + sep 
-    folder1 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\実験結果\\データ２\\{}\\{}'.format(mon_,riv)+ sep + 'Nomalization_' + Dataset+ sep + 'Nomalization_' + Dataset + sep 
-    folder2 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\実験結果\\データ２\\{}\\{}'.format(mon,riv)+ sep + 'Nomalization_' + Dataset+ sep + 'Nomalization_' + Dataset + sep 
-    addFontSize = 20
-
-    a(folder1,"r")
-    a(folder2,"b")
-
-    plt.xlabel('Number of Rules',fontsize=20)
-    plt.ylabel('Error Rate',fontsize=20)
-
-    plt.tight_layout()
-    #ランダムフォレストの誤識別率
-    plt.axhline(rf_1.iloc[num,1],color = "r")
-    plt.axhline(rf_2.iloc[num,1],color = "b")
-    #適切な保存方法に変更
-    plt.savefig("C:\\Users\\TakasakiShion\\Documents\\用水路\\実験結果\\データ２\\{}\\合体グラフ\\{}\\{}\\{}.png".format(mon_,riv,to,Dataset))
-    plt.show()
-"""
-
-fish_name = ['dojo','kawamutsu','motsugo','oikawa','tamoroko']#,'motsugo','oikawa','tamoroko','oikawa','tamoroko'
-# fish_name = ['kawamutsu']#,'motsugo','oikawa','tamoroko','oikawa','tamoroko'
+fish_name = ['dojo','kawamutsu']#,'motsugo','oikawa','tamoroko','oikawa','tamoroko'
+# fish_name = []#,'motsugo','oikawa','tamoroko','oikawa','tamoroko'
 
 
 numberofclasses = 2
 
-rule_num = [45,35,30,35,40]
-error_rate_min = [0.12,0.10,0.10,0.10,0.12]
-error_rate_max = [0.38,0.28,0.24,0.22,0.30]
+rule_num = [45,25,25,25,30]
+error_rate_min = [0.12,0.14,0.12,0.12,0.16]
+error_rate_max = [0.36,0.26,0.24,0.22,0.34]
+error_rate_min_tst = [0.20,0.10,0.14,0.14,0.22]
+error_rate_max_tst = [0.44,0.28,0.24,0.22,0.34]
+
+error_rate_min = [[0.04, 0.08, 0.06, 0.14, 0.14, 0.10, 0.06, 0.06, 0.16, 0.16, 0.14, 0.12],[],[],[],[]]
+error_rate_max = [[0.40, 0.34, 0.36, 0.36, 0.36, 0.36, 0.40, 0.36, 0.48, 0.34, 0.36, 0.36],[],[],[],[]]
+error_rate_min_tst = [[0.24, 0.20, 0.20, 0.22, 0.34, 0.22, 0.18, 0.12, 0.20, 0.22, 0.22, 0.20],[],[],[],[]]
+error_rate_max_tst = [[0.50, 0.40, 0.40, 0.34, 0.46, 0.50, 0.42, 0.34, 0.40, 0.48, 0.42, 0.44],[],[],[],[]]
+
 DecisionTree_accuracy = [0.765531914893617, 0.7876595744680851, 0.8272340425531916, 0.8148936170212766, 0.7748936170212766]
 
 
@@ -315,15 +423,15 @@ for num in range(len(fish_name)):
     plt.xticks([numberofclasses,5,10,15,20,25,30,35,40,45,50,55,60],fontsize=16)
     # plt.xticks([0,0.05,0.12,0.14,0.16,0.18,0.2,0.22,0.24,0.26,0.28,0.3,0.32,0.34,0.36,0.38,0.40],fontsize=16)
     #適切な範囲に変更
-    plt.yticks([0,0.04,0.06,0.08,0.10,0.12,0.14,0.16,0.18,0.2,0.22,0.24,0.26,0.28,0.3,0.32,0.34,0.36,0.38,0.40],fontsize=16)
+    plt.yticks([0,0.04,0.06,0.08,0.10,0.12,0.14,0.16,0.18,0.2,0.22,0.24,0.26,0.28,0.3,0.32,0.34,0.36,0.38,0.40, 0.42, 0.44],fontsize=16)
     #plt.title('test data',fontsize=28,fontname="MS Gothic")
     #plt.legend(fontsize=16)
     plt.grid(True)  # グリッド線を表示
 
     #適切な範囲に変更
     plt.xlim(0,rule_num[num])
-    # plt.xlim(error_rate_min[num],error_rate_max[num])
-    plt.ylim(error_rate_min[num],error_rate_max[num])
+    # # plt.xlim(error_rate_min[num],error_rate_max[num])
+    # plt.ylim(error_rate_min[num],error_rate_max[num])
 
     #適切なデータセット名に変更
     Dataset_normal = fish_name[num] + '(normal)'
@@ -371,6 +479,16 @@ for num in range(len(fish_name)):
         'C:\\Users\\TakasakiShion\\Documents\\用水路\\ISEM_additional\\results_Time_Categorical\\' + Dataset_mean + '_Categorical' + sep + Dataset_mean +'_Categorical'+  sep,
         #15_CS5_Time_Categorical
         'C:\\Users\\TakasakiShion\\Documents\\用水路\\ISEM_additional\\results_Time_Categorical\\' + Dataset_CS5 + '_Categorical' + sep + Dataset_CS5 +'_Categorical'+  sep,
+        
+        #16_mean_6MonthCategorical_odd
+        'C:\\Users\\TakasakiShion\\Documents\\用水路\\ISEM_additional\\results_6MonthCategorical_Odd\\' + Dataset_CS5+ sep + Dataset_CS5 +  sep,
+        #17_CS5_6MonthCategorical_even
+        'C:\\Users\\TakasakiShion\\Documents\\用水路\\ISEM_additional\\results_6MonthCategorical_Even\\' + Dataset_CS5 + sep + Dataset_CS5  +  sep,
+
+        #17_CS5_6FuzzyMembershipFunction_Irrigation_Odd
+        'C:\\Users\\TakasakiShion\\Documents\\用水路\\ISEM_additional\\results_6FuzzyMembershipFunction_Irrigation_Odd\\' + Dataset_CS5 + sep + Dataset_CS5 +  sep,
+        #18_CS5_6FuzzyMembershipFunction_Irrigation_Even
+        'C:\\Users\\TakasakiShion\\Documents\\用水路\\ISEM_additional\\results_6FuzzyMembershipFunction_Irrigation_Even\\' + Dataset_CS5 + sep + Dataset_CS5 +  sep,
     ]
     folders_CV = [
         'C:\\Users\\TakasakiShion\\Documents\\用水路\\ISEM_additional\\results_CV_12MonthCategorical\\' + fish_name[num] + sep + fish_name[num] +  sep,
@@ -382,29 +500,77 @@ for num in range(len(fish_name)):
         'C:\\Users\\TakasakiShion\\Documents\\用水路\\ISEM_additional\\results_CV_4FuzzyMembershipFunction_Irrigation_No2\\' + fish_name[num] + sep + fish_name[num] +  sep,
         
     ]
+    folders_MON_CV = [
+        'C:\\Users\\TakasakiShion\\Documents\\用水路\\FSS_2026\\RESULT\\' + fish_name[num] + sep + fish_name[num] +  sep,
+    ]
     #min
     #normal
-    rf = pd.read_csv('c:/Users/TakasakiShion/Documents/用水路/ISEM_additional/optuna_RF_category.csv',index_col=0)
+    rf = pd.read_csv(f'c:/Users/TakasakiShion/Documents/用水路/FSS_2026/RESULT_RandomForest/{fish_name[num]}_CV_Results.csv',index_col=0)
 
     addFontSize = 20
-    
-    a(folders_5trial[9],"r",fish_name[num])#Categorical
-    a(folders_5trial[11],"b",fish_name[num])#Categorical
-    a(folders_5trial[13],"g",fish_name[num])#Categorical
+        # a(folders_5trial[16],"r",fish_name[num])#Categorical
+    # a(folders_5trial[17],"b",fish_name[num])#Categorical
+    # a(folders_5trial[18],"g",fish_name[num])#Categorical
+    # a(folders_5trial[19],"y",fish_name[num])#Categorical
 
-    # a(folders[7],"r",Dataset_CS5)#FuzzyMembership
-    #a(folders[12],"g",Dataset_mean)#irrigation_fuzzy
+    #a(folders_MON_CV[0], "r", fish_name[num])
+    #plt.axhline(rf.iloc[12, 0], color = "r") # 平均の学習データ誤識別率
+    #aa(folders_MON_CV[0], "r", fish_name[num])
+    #plt.axhline(rf.iloc[12, 1], color = "r") # 平均のテストデータ誤識別率
 
-    plt.xlabel('Number of Rules',fontsize=20)
-    plt.ylabel('Error Rate',fontsize=20)
-    plt.tight_layout()
-    #ランダムフォレストの誤識別率
-    #normal
-    plt.axhline(1 - rf.iloc[num, 2],color = "r")
+    for mon in range(1, 13):
+        if mon == 1:
+            month = 11
+        if mon == 2:
+            month = 12
+        if mon== 3:
+            month == 13
+        if mon== 4:
+            month = 14
+        if mon== 5:
+            month = 15        
+        if mon== 6:
+            month = 16
+        if mon== 7:
+            month = 17
+        if mon== 8:
+            month = 18
+        if mon== 9:
+            month = 19
+        if mon== 10:
+            month = 110
+        if mon== 11:
+            month = 111
+        if mon == 12:
+            month = 112
+        
+        print(mon)
+        print(month)
+        # a_single_trial_train(folders_MON_CV[0], "r",fish_name[num], month)
+        # plt.axhline(rf.iloc[mon, 0], color = "r") # 各月のテストデータ誤識別率
+        a_single_trial_tst(folders_MON_CV[0], "r", fish_name[num], month)
+        plt.axhline(rf.iloc[mon, 1], color = "r") # 各月のテストデータ誤識別率
 
-    plt.savefig('C:\\Users\\TakasakiShion\\Documents\\用水路\\ISEM_additional\\Figure\\4Membership_withRF\\{}.png'.format(fish_name[num]))
-    plt.close()
+        plt.xticks([numberofclasses,5,10,15,20,25,30,35,40,45,50,55,60],fontsize=16)
+        plt.yticks([0,0.04,0.06,0.08,0.10,0.12,0.14,0.16,0.18,0.2,0.22,0.24,0.26,0.28,0.3,0.32,0.34,0.36,0.38,0.40, 0.42, 0.44, 0.46, 0.48, 0.50],fontsize=16)
+        plt.xlim(0,rule_num[num])
+        # plt.xlim(error_rate_min[num],error_rate_max[num])
+        plt.ylim(error_rate_min_tst[num][mon -1],error_rate_max_tst[num][mon -1])
+        plt.grid(True)  # グリッド線を表示
 
+        plt.xlabel('Number of Rules',fontsize=20)
+        plt.ylabel('Error Rate',fontsize=20)
+        plt.tight_layout()
+        #ランダムフォレストの誤識別率
+        #normal
+        #plt.axhline(1 - rf.iloc[num, 2],color = "r")
+
+        
+
+        # plt.axhline(rf.iloc[mon, 1], color = "r") # 各月のテストデータ誤識別率
+
+        plt.savefig(f'C:\\Users\\TakasakiShion\\Documents\\用水路\\FSS_2026\\RESULT_FIGURE\\{fish_name[num]}\\{mon}_tst.png')
+        plt.close()
 """
 
 fish_name = ['kawamutsu(共線性patern1)','kawamutsu(共線性patern2)']

@@ -33,10 +33,7 @@ def optuna_RandomForest(X,y,random):
             n_jobs=-1
         )
         
-        #score = cross_val_score(clf, X_train, y_train, cv=3, scoring='accuracy').mean()
-        clf.fit(X_train, y_train)
-        y_pred = clf.predict(X_test)
-        score = accuracy_score(y_test, y_pred)
+        score = cross_val_score(clf, X_train, y_train, cv=5, n_jobs=-1, scoring='accuracy').mean()
         return score
 
     # Optunaによる最適化

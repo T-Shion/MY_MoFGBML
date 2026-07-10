@@ -104,32 +104,13 @@ properties_file = 'C:/Users/TakasakiShion/Documents/MoFGBML/MoFGBML_Basic/consts
 
 """"""
 #属性削除したやつの1段階MoFGBMLの実行中
-"""
-fish_name = ['dojo(irrigation-2)','kawamutsu(irrigation-2)','motsugo(irrigation-2)','oikawa(irrigation-2)','tamoroko(irrigation-2)',
-             'dojo(irrigation-3)','kawamutsu(irrigation-3)','motsugo(irrigation-3)','oikawa(irrigation-3)','tamoroko(irrigation-3)',
-             'dojo(sin-cos)','kawamutsu(sin-cos)','motsugo(sin-cos)','oikawa(sin-cos)','tamoroko(sin-cos)',
-             'dojo(normal)','kawamutsu(normal)','motsugo(normal)','oikawa(normal)','tamoroko(normal)',
-             'dojo(Nomalization)','kawamutsu(Nomalization)','motsugo(Nomalization)','oikawa(Nomalization)','tamoroko(Nomalization)',
-             ]
 
-fish_name = ['dojo(2month-1)','kawamutsu(2month-1)','motsugo(2month-1)','oikawa(2month-1)','tamoroko(2month-1)',
-             'dojo(2month-2)','kawamutsu(2month-2)','motsugo(2month-2)','oikawa(2month-2)','tamoroko(2month-2)',
-             'dojo(気象)','kawamutsu(気象)','motsugo(気象)','oikawa(気象)','tamoroko(気象)',
-             'dojo(旧暦)','kawamutsu(旧暦)','motsugo(旧暦)','oikawa(旧暦)','tamoroko(旧暦)',
-             'dojo(sin-cos-clock)','kawamutsu(sin-cos-clock)','motsugo(sin-cos-clock)','oikawa(sin-cos-clock)','tamoroko(sin-cos-clock)',
-             'kawamutsu(mutual_upper)','kawamutsu(mutual_lower)','kawamutsu(RF_upper)','kawamutsu(RF_lower)','kawamutsu(lower)','kawamutsu(upper)',
-             ]
-"""
 
             
-fish_name = ['dojo_mean_2irri', 'dojo_CS5_2irri','dojo_mean_4irri','dojo_CS5_4irri',
-            'kawamutsu_mean_2irri', 'kawamutsu_CS5_2irri','kawamutsu_mean_4irri','kawamutsu_CS5_4irri',
-            'motsugo_mean_2irri', 'motsugo_CS5_2irri','motsugo_mean_4irri','motsugo_CS5_4irri',
-            'oikawa_mean_2irri', 'oikawa_CS5_2irri','oikawa_mean_4irri','oikawa_CS5_4irri',
-            'tamoroko_mean_2irri', 'tamoroko_CS5_2irri','tamoroko_mean_4irri','tamoroko_CS5_4irri']
+fish_name = ['dojo_CS5_6sepEven']# 'dojo_CS5_6sepOdd',
+fish_name = ['dojo', 'kawamutsu', 'motsugo', 'oikawa', 'tamoroko']
+# fish_name = ['dojo_CS5','tamoroko_CS5']
 
-fish_name = ['dojo', 'kawamutsu','motsugo','oikawa','tamoroko',
-            ]
 properties_file_to_use_index = ['consts1.properties','consts2.properties','consts3.properties', 'consts4.properties', 'consts5.properties']
 # 5回実行　全てのデータを使う場合・CVではない場合・シードのみ変更
 """
@@ -151,7 +132,7 @@ for i in range(5):
                         "dataset" : Dataset, 
                         "jarFile" : "target\\MoFGBML-23.0.0-SNAPSHOT-Basic3.jar", 
                         "algroithmID" : f"Basic\\{Dataset}",
-                        "parallelCores" : "3",
+                        "parallelCores" : str(os.cpu_count()),
                         "experimentID" : f"trial{1}{i+1}",
                         "trainFile" : f"dataset\\{Dataset}_cal_{1}_{i+1}.dat",
                         "testFile" : f"dataset\\{Dataset}_val_{1}_{i+1}.dat"} \
@@ -180,11 +161,11 @@ for j in range(len(fish_name)):
                     "dataset" : Dataset, 
                     "jarFile" : "target\\MoFGBML-23.0.0-SNAPSHOT-Basic3.jar", 
                     "algroithmID" : f"Basic\\{Dataset}",
-                    "parallelCores" : "3",
+                    "parallelCores" : str(os.cpu_count()),
                     "experimentID" : f"trial{1}{i+1}",
                     "trainFile" : f"dataset\\{Dataset}_cal_{1}_{i+1}.dat",
                     "testFile" : f"dataset\\{Dataset}_val_{1}_{i+1}.dat"} \
-                    for i in range(0,3,1)]
+                    for i in range(0,12,1)]
                     
         
         for result in detection_async_parallel(requests):
