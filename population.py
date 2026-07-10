@@ -14,7 +14,7 @@ from collections import defaultdict
 
 from collections import Counter
 
-def a (folder,color,Dataset):
+def a (folder,color,Dataset): # 学習データの５回試行の図
     def SummaryOneTrial(Dataset, trial):
         
         df_results = pd.read_csv(folder + 'trial' + trial + sep + 'results.csv')
@@ -101,7 +101,7 @@ def a (folder,color,Dataset):
     alpha = 0.7
     plt.scatter(x1,er_tra1,color=color,s=rN1,edgecolors="black", alpha= alpha)
 
-def a_single_trial_train(folder, color, Dataset, target_trial):
+def a_single_trial_train(folder, color, Dataset, target_trial): # 学習データの1回試行の図
     def SummaryOneTrial(Dataset, trial):
         
         df_results = pd.read_csv(folder + 'trial' + str(trial) + sep + 'results.csv')
@@ -186,7 +186,7 @@ def a_single_trial_train(folder, color, Dataset, target_trial):
     alpha = 0.7
     plt.scatter(x1,er_tra1,color=color,s=rN1,edgecolors="black", alpha= alpha)
 
-def aa (folder,color,Dataset):
+def aa (folder,color,Dataset): # テストデータの５回試行の図
     def SummaryOneTrial(Dataset, trial):
         
         df_results = pd.read_csv(folder + 'trial' + trial + sep + 'results.csv')
@@ -273,7 +273,7 @@ def aa (folder,color,Dataset):
 
     alpha = 0.7
     plt.scatter(x1,er_tst1,color=color,s=rN1,edgecolors="black", alpha= alpha)
-def a_single_trial_tst(folder, color, Dataset, target_trial):
+def a_single_trial_tst(folder, color, Dataset, target_trial): # 学習データの1回試行の図
     def SummaryOneTrial(Dataset, trial):
         
         df_results = pd.read_csv(folder + 'trial' + str(trial) + sep + 'results.csv')
@@ -360,7 +360,7 @@ def a_single_trial_tst(folder, color, Dataset, target_trial):
 #if Dataset =='nigoi' or Dataset =='sugomoroko' or Dataset =='shima.dojo' or Dataset =='kokuchi.bass' or Dataset =='ayu' or Dataset =='mugitsuku':
     None
   
-def plot_accuracy_pair_distribution(folder, color, Dataset):
+def plot_accuracy_pair_distribution(folder, color, Dataset): # 学習データの５回試行の図で各試行バラバラの色
     def SummaryOneTrial(trial):
         df = pd.read_csv(folder + 'trial' + trial + sep + 'results.csv')
         tra_acc = df['train']
@@ -571,49 +571,3 @@ for num in range(len(fish_name)):
 
         plt.savefig(f'C:\\Users\\TakasakiShion\\Documents\\用水路\\FSS_2026\\RESULT_FIGURE\\{fish_name[num]}\\{mon}_tst.png')
         plt.close()
-"""
-
-fish_name = ['kawamutsu(共線性patern1)','kawamutsu(共線性patern2)']
-
-rf = [0.2455319,0.191063,0.281276,0.1944680]
-rf = [0.19574,0.19276]
-numberofclasses = 2
-sep = '\\'
-
-for fishnum in range (2):
-
-    #適切な範囲に変更
-    plt.xticks([numberofclasses,5,10,15,20,25,30,35,40,45,50,55])
-    #適切な範囲に変更
-    plt.yticks([0,0.05,0.1,0.16,0.18,0.2,0.22,0.24,0.26,0.28,0.30,0.32,0.34])
-    #plt.title('test data',fontsize=28,fontname="MS Gothic")
-    #plt.legend(fontsize=16)
-    plt.grid()
-    #適切な範囲に変更
-    plt.xlim(0,35)
-    plt.ylim(0.16,0.34)
-
-    Dataset = fish_name[fishnum]
-    #属性選択
-    folder1 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\FSS_2024\\results\\Nomalization_{}'.format(Dataset)+ sep + 'Nomalization_' + Dataset+  sep
-    
-    #完全な方
-    folder2 = 'C:\\Users\\TakasakiShion\\Documents\\用水路\\FSS_2024\\results\\Nomalization_{}'.format('kawamutsu')+ sep + 'Nomalization_kawamutsu' +  sep
-
-    addFontSize = 24
-    a(folder1,"r")
-    a(folder2,"b")
-    plt.axhline(rf[fishnum],color = "r")
-    plt.axhline(0.196595,color = "b")
-    plt.tick_params(labelsize=24)
-    plt.xlabel('Number of Rules',fontsize=20)
-    plt.ylabel('Error Rate',fontsize=20)
-    plt.tight_layout()
-    #ランダムフォレストの誤識別率
-    #plt.axhline(rf_1.iloc[num,1],color = "r")
-    #plt.axhline(rf_2.iloc[num,1],color = "b")
-    plt.savefig('C:\\Users\\TakasakiShion\\Documents\\用水路\\FSS_2024\\fig\\{}'.format(Dataset))
-    
-
-    plt.show()
-"""
