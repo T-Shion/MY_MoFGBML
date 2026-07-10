@@ -148,7 +148,7 @@ public class MoFGBML_Basic_Main {
 		//membershipFunctionの形状を決定
 		Parameters parameters = new Parameters(train);
 		HomoTriangleKnowledgeFactory KnowledgeFactory = new HomoTriangleKnowledgeFactory(parameters);
-		// KnowledgeFactory.create2_3_4_5();//ファジィメンバーシップ関数の分割数を決定&デフォルトの
+		KnowledgeFactory.create2_3_4_5();//ファジィメンバーシップ関数の分割数を決定&デフォルトの
 		
 		/* 台形型メンバーシップ関数の各台形状を完全に個別指定する
 		float[][] trapezoidParams = new float[2][4];
@@ -185,7 +185,7 @@ public class MoFGBML_Basic_Main {
 		//非灌漑期前期：PointSetShapeTypeで2つの三角形を結合 → partition_i = 3
 		//メンバーシップ度は線形補間により、2つの三角形のOR結合（最大値）が自動的に計算される
 		//ファジィ分割数とメンバーシップ関数の数が完全に一致！
-		KnowledgeFactory.createCyclicIrrigationPeriodTriangles(0, 5);
+		//KnowledgeFactory.createCyclicIrrigationPeriodTriangles(0, 5);
 
 		List<Pair<Integer, Integer>> bounds_Michigan = AbstractMichiganSolution.makeBounds();
 		int numberOfObjectives_Michigan = 1;

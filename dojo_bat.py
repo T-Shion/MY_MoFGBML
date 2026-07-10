@@ -99,27 +99,12 @@ def copy_properties_file(source_properties_file):
 
 # 直接読み込んで編集する方法
 properties_file = 'C:/Users/TakasakiShion/Documents/MoFGBML/MoFGBML_Basic/consts.properties'
-riv_name = ['Flags']
+riv_name = ['Flags']# , 'CAL500'
 #modify_property(properties_file, 'RAND_SEED', '2')
 
 """"""
 #属性削除したやつの1段階MoFGBMLの実行中
-"""
-fish_name = ['dojo(irrigation-2)','kawamutsu(irrigation-2)','motsugo(irrigation-2)','oikawa(irrigation-2)','tamoroko(irrigation-2)',
-             'dojo(irrigation-3)','kawamutsu(irrigation-3)','motsugo(irrigation-3)','oikawa(irrigation-3)','tamoroko(irrigation-3)',
-             'dojo(sin-cos)','kawamutsu(sin-cos)','motsugo(sin-cos)','oikawa(sin-cos)','tamoroko(sin-cos)',
-             'dojo(normal)','kawamutsu(normal)','motsugo(normal)','oikawa(normal)','tamoroko(normal)',
-             'dojo(Nomalization)','kawamutsu(Nomalization)','motsugo(Nomalization)','oikawa(Nomalization)','tamoroko(Nomalization)',
-             ]
 
-fish_name = ['dojo(2month-1)','kawamutsu(2month-1)','motsugo(2month-1)','oikawa(2month-1)','tamoroko(2month-1)',
-             'dojo(2month-2)','kawamutsu(2month-2)','motsugo(2month-2)','oikawa(2month-2)','tamoroko(2month-2)',
-             'dojo(気象)','kawamutsu(気象)','motsugo(気象)','oikawa(気象)','tamoroko(気象)',
-             'dojo(旧暦)','kawamutsu(旧暦)','motsugo(旧暦)','oikawa(旧暦)','tamoroko(旧暦)',
-             'dojo(sin-cos-clock)','kawamutsu(sin-cos-clock)','motsugo(sin-cos-clock)','oikawa(sin-cos-clock)','tamoroko(sin-cos-clock)',
-             'kawamutsu(mutual_upper)','kawamutsu(mutual_lower)','kawamutsu(RF_upper)','kawamutsu(RF_lower)','kawamutsu(lower)','kawamutsu(upper)',
-             ]
-"""
 
             
 

@@ -118,12 +118,20 @@ public class HomoTriangleKnowledgeFactory{
 	}
 
 
-	/** 2-5分割分割三角形型ファジィのKBを生成 */
+	/** 5分割分割三角形型ファジィのKBを生成 */
+	public void create5() {
+		int[][] tmp = new int[this.dimension][];
+		for(int i=0; i<this.dimension; i++) {
+			tmp[i] = new int[] {5};
+		}
+		this.create(tmp);
+		return;
+	}
+		/** 2-5分割分割三角形型ファジィのKBを生成 */
 	public void create2_3_4_5() {
 		int[][] tmp = new int[this.dimension][];
 		for(int i=0; i<this.dimension; i++) {
-			//tmp[i] = new int[]{2,3,4,5};
-			tmp[i] = new int[] {5};
+			tmp[i] = new int[]{2,3,4,5};
 		}
 		this.create(tmp);
 		return;
