@@ -1,4 +1,4 @@
-﻿package cilabo.main.impl.basic;
+package cilabo.main.impl.basic;
 
 import java.io.File;
 import java.io.FileNotFoundException;
