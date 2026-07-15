@@ -7,7 +7,7 @@ import org.w3c.dom.Element;
 
 import cilabo.data.DataSet;
 import cilabo.fuzzy.classifier.Classifier;
-import cilabo.gbml.objectivefunction.pittsburgh.ErrorRate;
+import cilabo.gbml.objectivefunction.pittsburgh.HammingLoss;
 import cilabo.gbml.objectivefunction.pittsburgh.NumberOfRules;
 import cilabo.gbml.problem.pittsburghFGBML_Problem.AbstractPittsburghFGBML;
 import cilabo.gbml.solution.michiganSolution.MichiganSolution;
@@ -33,7 +33,7 @@ public class PittsburghFGBML_Basic <michiganSolution extends MichiganSolution<?>
 	@Override
 	public void evaluate(PittsburghSolution_Basic<michiganSolution> solution) {
 		/* The first objective */
-		ErrorRate<PittsburghSolution_Basic<michiganSolution>> function1 = new ErrorRate<PittsburghSolution_Basic<michiganSolution>>();
+		HammingLoss<PittsburghSolution_Basic<michiganSolution>> function1 = new HammingLoss<PittsburghSolution_Basic<michiganSolution>>();
 		double f1 = function1.function(solution, train);
 		/* The second objective */
 		 NumberOfRules<PittsburghSolution_Basic<michiganSolution>> function2 = new NumberOfRules<PittsburghSolution_Basic<michiganSolution>>();
