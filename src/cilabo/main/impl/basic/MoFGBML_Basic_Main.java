@@ -1,4 +1,4 @@
-package cilabo.main.impl.basic;
+ï»¿package cilabo.main.impl.basic;
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -297,16 +297,15 @@ public class MoFGBML_Basic_Main {
                 .flatMap(list -> SolutionListUtils.getNonDominatedSolutions(list).stream())
                 .collect(Collectors.toList());
 
-        //ç		//Results of final generation
+        //ï¿½		//Results of final generation
+		List<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>> nonDominatedSolutionsARC = SolutionListUtils.getNonDominatedSolutions(mergedList);
 	    ArrayList<String> strs = new ArrayList<>();
-	    String str = "pop,train_exact_match_error,train_hamming_loss,NR,RL,Cover,CFmean,test_exact_match_error,test_hamming_loss";
+	    String str = "pop,train_hamming_loss,NR,RL,Cover,CFmean,test_hamming_loss";
 	    strs.add(str);
 
 	    for(int i = 0; i < nonDominatedSolutions.size(); i++) {
             double hammingLossTrain = nonDominatedSolutions.get(i).getObjective(0);
-            ErrorRate<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>> errorRateFuncTrain
-                = new ErrorRate<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>>();
-            double errorRatetrain = errorRateFuncTrain.function(nonDominatedSolutions.get(i), train);
+   
             double NR = nonDominatedSolutions.get(i).getObjective(1);
             RuleLength<MichiganSolution_Basic<Rule_MultiClass>> RuleLengthFunc = new RuleLength<MichiganSolution_Basic<Rule_MultiClass>>();
             double TotalRuleLength = 0;
@@ -359,137 +358,23 @@ public class MoFGBML_Basic_Main {
             double AveRW = TotalRW/(nonDominatedSolutions.get(i).getNumberOfVariables());
 
 
-            ErrorRate<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>> function1
-			= new ErrorRate<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>>();
-		    double errorRatetest = function1.function(nonDominatedSolutions.get(i), test);
             HammingLoss<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>> function1Hamming
             = new HammingLoss<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>>();
 		    double hammingLossTest = function1Hamming.function(nonDominatedSolutions.get(i), test);
 
 	    	str = String.valueOf(i);
-	    	str += "," + errorRatetrain;
 	    	str += "," + hammingLossTrain;
 	    	str += "," + NR;
 	    	str += "," + TotalRuleLength;
 	    	str += "," + TotalCover;
 	    	str += "," + AveRW;
-	    	str += "," + errorRatetest;
 	    	str += "," + hammingLossTest;
 	    	strs.add(str);
-	    } ||
-                				  (nonDominatedSolutions.get(i).getVariable(j).getVariable(k) == 8)){
-           				   support	    //Results of archive population
-	    ArrayList<String> strsARC = new ArrayList<>();
-	    String strARC = "pop,train_exact_match_error,train_hamming_loss,NR,RL,Cover,CFmean,test_exact_match_error,test_hamming_loss";
-	    strsARC.add(strARC);
-
-	    for(int i = 0; i < nonDominatedSolutionsARC.size(); i++) {
-            double hammingLossTrainARC = nonDominatedSolutionsARC.get(i).getObjective(0);
-            ErrorRate<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>> errorRateFuncTrainARC
-                = new ErrorRate<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>>();
-            double errorRatetrainARC = errorRateFuncTrainARC.function(nonDominatedSolutionsARC.get(i), train);
-            double NRARC = nonDominatedSolutionsARC.get(i).getObjective(1);
-            RuleLength<MichiganSolution_Basic<Rule_MultiClass>> RuleLengthFuncARC = new RuleLength<MichiganSolution_Basic<Rule_MultiClass>>();
-            double TotalRuleLengthARC = 0;
-            for (int j = 0; j < nonDominatedSolutionsARC.get(i).getNumberOfVariables(); j++) {
-                 double RuleLengthARC = RuleLengthFuncARC.function(nonDominatedSolutionsARC.get(i).getVariable(j));
-                 TotalRuleLengthARC += RuleLengthARC;
-            }
-
-            double TotalCoverARC = 0;
-            for (int j = 0; j < nonDominatedSolutionsARC.get(i).getNumberOfVariables(); j++) {
-
-            	 double CoverARC = 0;
-            	 List<Double> supportARC = new ArrayList<Double>();
-
-            	 for (int k = 0; k < train.getNdim(); k++) {
-            		  if (nonDominatedSolutionsARC.get(i).getVariable(j).getVariable(k) != 0) {
-
-            			  if ((nonDominatedSolutionsARC.get(i).getVariable(j).getVariable(k) == 1) ||
-            				  (nonDominatedSolutionsARC.get(i).getVariable(j).getVariable(k) == 2) ||
-            				  (nonDominatedSolutionsARC.get(i).getVariable(j).getVariable(k) == 4)){
-            				   supportARC.add(1.0);
-            			  }else if ((nonDominatedSolutionsARC.get(i).getVariable(j).getVariable(k) == 3) ||
-                				  (nonDominatedSolutionsARC.get(i).getVariable(j).getVariable(k) == 5) ||
-                				  (nonDominatedSolutionsARC.get(i).getVariable(j).getVariable(k) == 11) ||
-                				  (nonDominatedSolutionsARC.get(i).getVariable(j).getVariable(k) == 12) ||
-                				  (nonDominatedSolutionsARC.get(i).getVariable(j).getVariable(k) == 13)){
-                				   supportARC.add(1.0/2);
-            			  }else if ((nonDominatedSolutionsARC.get(i).getVariable(j).getVariable(k) == 6) ||
-                				  (nonDominatedSolutionsARC.get(i).getVariable(j).getVariable(k) == 9)){
-                				   supportARC.add(1.0/3);
-            			  }else if ((nonDominatedSolutionsARC.get(i).getVariable(j).getVariable(k) == 7) ||
-                				  (nonDominatedSolutionsARC.get(i).getVariable(j).getVariable(k) == 8)){
-           				   supportARC.add(2.0/3);
-       			          }else if ((nonDominatedSolutionsARC.get(i).getVariable(j).getVariable(k) == 10) ||
-                				  (nonDominatedSolutionsARC.get(i).getVariable(j).getVariable(k) == 14)){
-           				   supportARC.add(1.0/4);
-       			          }
-            		  }
-            	 }
-            	 if (!supportARC.isEmpty()) {
-            	     CoverARC = supportARC.stream().reduce(1.0, (a, b) -> a * b);
-                    	 TotalCoverARC += CoverARC;
-                  }
-            }
-
-            double TotalRWARC = 0;
-            for (int j = 0; j < nonDominatedSolutionsARC.get(i).getNumberOfVariables(); j++) {
-                TotalRWARC += getAverageRuleWeight(nonDominatedSolutionsARC.get(i).getVariable(j).getRuleWeight().getRuleWeightValue());
-            }
-            double AveRWARC = TotalRWARC/(nonDominatedSolutionsARC.get(i).getNumberOfVariables());
-
-            ErrorRate<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>> function1ARC
-			= new ErrorRate<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>>();
-		    double errorRatetestARC = function1ARC.function(nonDominatedSolutionsARC.get(i), test);
-            HammingLoss<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>> function1ARCHamming
-            = new HammingLoss<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>>();
-		    double hammingLossTestARC = function1ARCHamming.function(nonDominatedSolutionsARC.get(i), test);
-
-	    	strARC = String.valueOf(i);
-	    	strARC += "," + errorRatetrainARC;
-	    	strARC += "," + hammingLossTrainARC;
-	    	strARC += "," + NRARC;
-	    	strARC += "," + TotalRuleLengthARC;
-	    	strARC += "," + TotalCoverARC;
-	    	strARC += "," + AveRWARC;
-	    	strARC += "," + errorRatetestARC;
-	    	strARC += "," + hammingLossTestARC;
-	    	strsARC.add(strARC);
-	    }    				   supportARC.add(2.0/3);
-       			          }else if ((nonDominatedSolutionsARC.get(i).getVariable(j).getVariable(k) == 10) ||
-                				  (nonDominatedSolutionsARC.get(i).getVariable(j).getVariable(k) == 14)){
-           				   supportARC.add(1.0/4);
-       			          }
-            		  }
-            	 }
-            	 if (!supportARC.isEmpty()) {
-            	     CoverARC = supportARC.stream().reduce(1.0, (a, b) -> a * b);
-                   	 TotalCoverARC += CoverARC;
-                 }
-            }
-
-            double TotalRWARC = 0;
-            for (int j = 0; j < nonDominatedSolutionsARC.get(i).getNumberOfVariables(); j++) {
-                TotalRWARC += getAverageRuleWeight(nonDominatedSolutionsARC.get(i).getVariable(j).getRuleWeight().getRuleWeightValue());
-            }
-            double AveRWARC = TotalRWARC/(nonDominatedSolutionsARC.get(i).getNumberOfVariables());
-
-            ErrorRate<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>> function1ARC
-			= new ErrorRate<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_MultiClass>>>();
-		    double errorRatetestARC = function1ARC.function(nonDominatedSolutionsARC.get(i), test);
-
-	    	strARC = String.valueOf(i);
-	    	strARC += "," + errorRatetrainARC;
-	    	strARC += "," + NRARC;
-	    	strARC += "," + TotalRuleLengthARC;
-	    	strARC += "," + TotalCoverARC;
-	    	strARC += "," + AveRWARC;
-	    	strARC += "," + errorRatetestARC;
-	    	strsARC.add(strARC);
 	    }
-	    String fileNameARC = Consts.EXPERIMENT_ID_DIR + sep + "resultsARC.csv";
-	    Output.writeln(fileNameARC, strsARC, false);
+		String fileName = Consts.EXPERIMENT_ID_DIR + sep + "results.csv";
+	    Output.writeln(fileName, strs, false);
+
+
 
 		return;
 	}
